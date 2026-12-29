@@ -1248,6 +1248,10 @@ public class MediaDataController extends BaseController {
     }
 
     public TLRPC.TL_messages_stickerSet getGroupStickerSetById(TLRPC.StickerSet stickerSet) {
+        // SamGram LiteGram: hide group sticker set (null is already a possible result)
+        if (ExteraConfig.getLiteHideGroupStickers()) {
+            return null;
+        }
         TLRPC.TL_messages_stickerSet set = stickerSetsById.get(stickerSet.id);
         if (set == null) {
             set = groupStickerSets.get(stickerSet.id);

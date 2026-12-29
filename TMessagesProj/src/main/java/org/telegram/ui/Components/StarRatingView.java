@@ -12,6 +12,8 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
@@ -56,7 +58,8 @@ public class StarRatingView extends View implements Theme.Colorable {
     }
 
     public void set(TL_stars.Tl_starsRating starsRating) {
-        isVisibleInternal = starsRating != null;
+        // SamGram LiteGram: hide stars rating badge
+        isVisibleInternal = starsRating != null && !ExteraConfig.getLiteHideStarsRating();
         checkVisibility();
         if (starsRating == null) {
             return;

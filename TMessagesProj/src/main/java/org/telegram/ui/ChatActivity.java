@@ -35713,6 +35713,10 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void showGreetInfo(boolean show) {
+        // SamGram LiteGram: hide business greeting info
+        if (ExteraConfig.getLiteHideGreetingButton()) {
+            show = false;
+        }
         if (emptyViewContent == null) return;
         if (show && greetingsInfo == null) {
             greetingsInfo = new ChatActionCell(getContext(), false, getResourceProvider()) {

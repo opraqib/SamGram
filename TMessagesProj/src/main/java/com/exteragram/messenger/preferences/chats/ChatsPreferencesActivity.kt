@@ -138,7 +138,15 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         PAUSE_ON_MINIMIZE_VIDEO,
         PAUSE_ON_MINIMIZE_VOICE,
         PAUSE_ON_MINIMIZE_ROUND,
-        SHOW_FORWARDS_COUNT;
+        SHOW_FORWARDS_COUNT,
+        // SamGram LiteGram subset
+        LITE_HIDE_BOTTOM_GIFT,
+        LITE_HIDE_GREETING,
+        LITE_HIDE_GROUP_STICKERS,
+        LITE_HIDE_STARS_RATING,
+        LITE_HIDE_TODO,
+        LITE_HIDE_WALLET,
+        LITE_HIDE_ARTICLES_EDITOR;
 
         val id: Int = ordinal + 1
     }
@@ -423,6 +431,17 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.UNMUTE_WITH_VOLUME_BUTTONS, getString(R.string.UnmuteWithVolumeButtons), unmuteWithVolumeButtons, getString(R.string.UnmuteWithVolumeButtonsInfo), linkAlias = "unmuteWithVolumeButtons"))
         pauseOnMinimize.fill(items)
         items.add(UItem.asShadow(getString(R.string.PauseOnMinimizeInfo)))
+
+        // SamGram: LiteGram subset (native port, credit @nonPlugins / @wepinek)
+        items.add(UItem.asHeader("LiteGram"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_BOTTOM_GIFT, "Hide gift button in chat input", liteHideBottomGiftButton, linkAlias = "liteHideBottomGiftButton"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_GREETING, "Hide greeting info", liteHideGreetingButton, linkAlias = "liteHideGreetingButton"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_GROUP_STICKERS, "Hide group sticker set", liteHideGroupStickers, linkAlias = "liteHideGroupStickers"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_STARS_RATING, "Hide stars rating", liteHideStarsRating, linkAlias = "liteHideStarsRating"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_TODO, "Hide to-do button in attach menu", liteHideTodoButton, linkAlias = "liteHideTodoButton"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_WALLET, "Hide wallet in attach menu", liteHideWalletAttach, linkAlias = "liteHideWalletAttach"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_ARTICLES_EDITOR, "Hide article editor in attach menu", liteHideArticlesEditor, linkAlias = "liteHideArticlesEditor"))
+        items.add(UItem.asShadow("Remove paid and bloated UI elements. More LiteGram toggles are being ported."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -515,6 +534,13 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.SWIPE_TO_PIP -> toggleBooleanSettingAndRefresh(item) { swipeToPip = it }
             ChatsItem.UNMUTE_WITH_VOLUME_BUTTONS -> toggleBooleanSettingAndRefresh(item) { unmuteWithVolumeButtons = it }
             ChatsItem.PAUSE_ON_MINIMIZE, ChatsItem.PAUSE_ON_MINIMIZE_VIDEO, ChatsItem.PAUSE_ON_MINIMIZE_VOICE, ChatsItem.PAUSE_ON_MINIMIZE_ROUND -> pauseOnMinimize.onClick(item)
+            ChatsItem.LITE_HIDE_BOTTOM_GIFT -> toggleBooleanSettingAndRefresh(item) { liteHideBottomGiftButton = it }
+            ChatsItem.LITE_HIDE_GREETING -> toggleBooleanSettingAndRefresh(item) { liteHideGreetingButton = it }
+            ChatsItem.LITE_HIDE_GROUP_STICKERS -> toggleBooleanSettingAndRefresh(item) { liteHideGroupStickers = it }
+            ChatsItem.LITE_HIDE_STARS_RATING -> toggleBooleanSettingAndRefresh(item) { liteHideStarsRating = it }
+            ChatsItem.LITE_HIDE_TODO -> toggleBooleanSettingAndRefresh(item) { liteHideTodoButton = it }
+            ChatsItem.LITE_HIDE_WALLET -> toggleBooleanSettingAndRefresh(item) { liteHideWalletAttach = it }
+            ChatsItem.LITE_HIDE_ARTICLES_EDITOR -> toggleBooleanSettingAndRefresh(item) { liteHideArticlesEditor = it }
             else -> {}
         }
     }
