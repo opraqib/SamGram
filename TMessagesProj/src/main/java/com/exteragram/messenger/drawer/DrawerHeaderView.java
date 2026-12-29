@@ -80,6 +80,7 @@ public class DrawerHeaderView extends FrameLayout {
     private static final int COLOR_KEY_ICON = Theme.key_windowBackgroundWhiteGrayIcon;
     private static final int COLOR_KEY_STATUS = Theme.key_profile_verifiedBackground;
 
+    private final DrawerBackgroundController backgroundController; // SamGram
     private final BackupImageView avatarView;
     private final SimpleTextView nameView;
     private final SimpleTextView subtitleView;
@@ -108,6 +109,10 @@ public class DrawerHeaderView extends FrameLayout {
 
     public DrawerHeaderView(Context context) {
         super(context);
+
+        // SamGram: NavDrawerBackground container behind everything (credit @ka1Plugins)
+        backgroundController = new DrawerBackgroundController(context);
+        addView(backgroundController.getContainer(), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         avatarDrawable = new AvatarDrawable();
 
@@ -266,6 +271,7 @@ public class DrawerHeaderView extends FrameLayout {
     }
 
     public void updateUserInfo(BadgeDTO badgeOverride) {
+        backgroundController.apply(); // SamGram
         var currentAccount = UserConfig.selectedAccount;
         var user = UserConfig.getInstance(currentAccount).getCurrentUser();
         if (user == null) {
@@ -416,8 +422,15 @@ public class DrawerHeaderView extends FrameLayout {
     }
 
     @Override
+    // SamGram: play/pause drawer background video with drawer state
+    public void setBackgroundVideoPlaying(boolean open) {
+        backgroundController.setPlaying(open);
+    }
+
+    @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        backgroundController.apply();
         premiumStatusDrawable.attach();
         exteraBadgeDrawable.attach();
         if (!themeToggleView.isPlaying() && !DialogsActivity.switchingTheme) {
@@ -427,6 +440,7 @@ public class DrawerHeaderView extends FrameLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        backgroundController.release(); // SamGram
         super.onDetachedFromWindow();
         premiumStatusDrawable.detach();
         exteraBadgeDrawable.detach();

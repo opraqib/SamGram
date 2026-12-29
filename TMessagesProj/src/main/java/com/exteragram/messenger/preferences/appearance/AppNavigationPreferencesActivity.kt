@@ -14,12 +14,15 @@
 
 package com.exteragram.messenger.preferences.appearance
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.exteragram.messenger.*
+import com.exteragram.messenger.drawer.DrawerBackgroundController
 import com.exteragram.messenger.drawer.MainMenuItem
 import com.exteragram.messenger.drawer.ensureSettingsVisibility
 import com.exteragram.messenger.drawer.getDefaultMainMenuLayout
@@ -64,7 +67,15 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
         PREDICTIVE_BACK_ANIMATION,
         TRANSITION_ANIMATION,
         TABLET_MODE,
-        HIDE_NAVIGATION_BAR_LABELS;
+        HIDE_NAVIGATION_BAR_LABELS,
+        // SamGram: NavDrawerBackground
+        DRAWER_BG_IMAGE,
+        DRAWER_BG_VIDEO,
+        DRAWER_BG_REMOVE,
+        DRAWER_BG_FADE,
+        DRAWER_BG_FILL,
+        DRAWER_BG_MUTE_VIDEO,
+        DRAWER_BG_MUTE_MUSIC;
 
         companion object {
             private const val BASE_ID = 150
@@ -88,6 +99,8 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
 
     companion object {
         private const val DIVIDER_BASE_ID = -2000
+        private const val REQUEST_DRAWER_BG_IMAGE = 42070 // SamGram
+        private const val REQUEST_DRAWER_BG_VIDEO = 42071 // SamGram
     }
 
     private data class ItemInfo(val name: CharSequence, val iconRes: Int)
@@ -211,6 +224,20 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppNavigationItem.DRAWER.id, getString(R.string.NavigationDrawer), navigationDrawer, linkAlias = "navigationDrawer"))
         items.addIf(navigationDrawer, uCheck(AppNavigationItem.IMMERSIVE_ANIMATION.id, getString(R.string.NavigationDrawerImmersiveAnimation), immersiveDrawerAnimation, linkAlias = "immersiveDrawerAnimation"))
         items.add(UItem.asShadow(getString(R.string.NavigationDrawerInfo)))
+
+        // SamGram: NavDrawerBackground (native port, credit @ka1Plugins)
+        if (navigationDrawer) {
+            items.add(uButton(AppNavigationItem.DRAWER_BG_IMAGE.id, "Drawer background: choose image", icon = R.drawable.msg_photos))
+            items.add(uButton(AppNavigationItem.DRAWER_BG_VIDEO.id, "Drawer background: choose video", icon = R.drawable.msg_videocall))
+            if (drawerBgType != 0) {
+                items.add(uButton(AppNavigationItem.DRAWER_BG_REMOVE.id, "Drawer background: remove", icon = R.drawable.msg_delete))
+                items.add(uCheck(AppNavigationItem.DRAWER_BG_FADE.id, "Drawer background fade", drawerBgFade))
+                items.add(uCheck(AppNavigationItem.DRAWER_BG_FILL.id, "Drawer background fill (crop)", drawerBgFill))
+                items.add(uCheck(AppNavigationItem.DRAWER_BG_MUTE_VIDEO.id, "Mute drawer background video", drawerBgMuteVideo))
+                items.add(uCheck(AppNavigationItem.DRAWER_BG_MUTE_MUSIC.id, "Pause drawer video while music plays", drawerBgMuteMusic))
+            }
+            items.add(UItem.asShadow("Custom image or looping video behind the drawer account card."))
+        }
 
         addMenuSection(items, adapter, getString(R.string.MainMenuItems), mainMenuLayout, true)
         items.add(UItem.asShadow(getString(R.string.MainMenuItemsInfo)))
@@ -342,6 +369,23 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
                         tabletMode = i
                         showRestartBulletin()
                     }
+                // SamGram: NavDrawerBackground picker + toggles
+                AppNavigationItem.DRAWER_BG_IMAGE -> pickDrawerBackground(false)
+                AppNavigationItem.DRAWER_BG_VIDEO -> pickDrawerBackground(true)
+                AppNavigationItem.DRAWER_BG_REMOVE -> {
+                    drawerBgType = 0
+                    drawerBgPath = ""
+                    notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+                    listView.adapter?.update(true)
+                }
+                AppNavigationItem.DRAWER_BG_FADE ->
+                    toggleBooleanSettingAndRefresh(item) { drawerBgFade = it }
+                AppNavigationItem.DRAWER_BG_FILL ->
+                    toggleBooleanSettingAndRefresh(item) { drawerBgFill = it }
+                AppNavigationItem.DRAWER_BG_MUTE_VIDEO ->
+                    toggleBooleanSettingAndRefresh(item) { drawerBgMuteVideo = it }
+                AppNavigationItem.DRAWER_BG_MUTE_MUSIC ->
+                    toggleBooleanSettingAndRefresh(item) { drawerBgMuteMusic = it }
                 else -> {}
             }
             return
@@ -446,5 +490,26 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
 
         refreshEditorList()
         updateResetButtonVisibility()
+    }
+
+    // SamGram: NavDrawerBackground file picking (native, no global hook)
+    private fun pickDrawerBackground(video: Boolean) {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = if (video) "video/*" else "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        startActivityForResult(intent, if (video) REQUEST_DRAWER_BG_VIDEO else REQUEST_DRAWER_BG_IMAGE)
+    }
+
+    override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResultFragment(requestCode, resultCode, data)
+        if (resultCode != Activity.RESULT_OK || data?.data == null) return
+        val video = requestCode == REQUEST_DRAWER_BG_VIDEO
+        if (!video && requestCode != REQUEST_DRAWER_BG_IMAGE) return
+        val path = DrawerBackgroundController.importMedia(context, data.data!!, video) ?: return
+        drawerBgPath = path
+        drawerBgType = if (video) 2 else 1
+        notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+        listView.adapter?.update(true)
     }
 }

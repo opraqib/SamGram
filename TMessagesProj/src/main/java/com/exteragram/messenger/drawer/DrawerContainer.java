@@ -500,6 +500,7 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
             return;
         }
         isOpen = true;
+        headerView.setBackgroundVideoPlaying(true); // SamGram
         updateDrawerWidth();
         super.setVisibility(VISIBLE);
         applyDrawerPanelPadding();
@@ -514,6 +515,7 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
     }
 
     public void closeDrawer(boolean animated) {
+        headerView.setBackgroundVideoPlaying(false); // SamGram
         if (progress <= PROGRESS_EPSILON && !isAnimating) {
             isOpen = false;
             onCloseComplete();
