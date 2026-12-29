@@ -76,6 +76,7 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.ExteraFileHandler;
 import com.exteragram.messenger.profilecolor.ProfileColorTheme;
 import com.exteragram.messenger.utils.chats.ForwardContext;
@@ -1671,6 +1672,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
     private VelocityTracker velocityTracker;
 
     protected boolean isActionModeShowed;
+
+    // SamGram: iPhonePeek state (native port, credit Raqib / @lunaref)
+    private View peekView;
+    private boolean peekActive;
 
     final Delegate delegate;
     private HintView2 fwdRestrictedHint;
@@ -3431,6 +3436,19 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         return onItemLongClick(((SharedAudioCell) view).getMessage(), view, 0);
                     } else if (mediaPage.selectedType == TAB_GIF && view instanceof ContextLinkCell) {
                         return onItemLongClick((MessageObject) ((ContextLinkCell) view).getParentObject(), view, 0);
+                    } else if (ExteraConfig.getMediaPeekEnabled() && !isActionModeShowed
+                            && mediaPage.selectedType == TAB_PHOTOVIDEO && view instanceof SharedPhotoVideoCell2) {
+                        // SamGram: iPhonePeek — long-press opens viewer while held.
+                        // Selection mode is untouched once already shown (handled above).
+                        MessageObject messageObject = ((SharedPhotoVideoCell2) view).getMessageObject();
+                        if (messageObject != null) {
+                            peekView = view;
+                            peekActive = true;
+                            view.animate().scaleX(1.035f).scaleY(1.035f).setDuration(90).start();
+                            onItemClick(position, view, messageObject, 0, mediaPage.selectedType);
+                            return true;
+                        }
+                        return false;
                     } else if ((mediaPage.selectedType == TAB_PHOTOVIDEO || isAnyStoryPageType(mediaPage.selectedType) && canEditStories()) && view instanceof SharedPhotoVideoCell2) {
                         MessageObject messageObject = ((SharedPhotoVideoCell2) view).getMessageObject();
                         if (messageObject != null) {
@@ -3455,6 +3473,18 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
 
                 @Override
                 public void onLongClickRelease() {
+                    // SamGram: iPhonePeek release closes viewer (if enabled)
+                    if (peekActive) {
+                        peekActive = false;
+                        if (peekView != null) {
+                            peekView.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+                            peekView = null;
+                        }
+                        if (ExteraConfig.getMediaPeekCloseOnRelease()
+                                && PhotoViewer.getInstance().isVisibleOrAnimating()) {
+                            PhotoViewer.getInstance().closePhoto(true, false);
+                        }
+                    }
                     if (profileActivity != null && AndroidUtilities.displaySize.x > AndroidUtilities.displaySize.y) {
                         profileActivity.finishPreviewFragment();
                     }
