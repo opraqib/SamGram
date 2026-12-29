@@ -26,7 +26,12 @@ public enum LyricsProvider {
     NETEASE("netease", "NetEase Cloud Music"),
     QQ_MUSIC("qqmusic", "QQ Music"),
     BETTER_LYRICS("betterlyrics", "Better Lyrics"),
-    BINIMUM("binimum", "Binimum");
+    BINIMUM("binimum", "Binimum"),
+    // SamGram: AMLL (Apple Music TTML) provider, ported from the Lyrics
+    // Sources plugin by @idkwhatlhavetodotobewithyou & @meeownnews.
+    // Last in enum order = last fallback priority; not in the default
+    // provider set, so it stays opt-in via provider selection.
+    AMLL("amll", "AMLL TTML");
 
     public final String id;
     public final String title;

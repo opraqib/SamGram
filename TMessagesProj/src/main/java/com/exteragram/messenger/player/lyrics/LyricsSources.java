@@ -55,6 +55,11 @@ final class LyricsSources {
 
     private static final String BETTER_LYRICS = "https://lyrics-api.boidu.dev/getLyrics";
     private static final String BINIMUM_SEARCH = "https://lyrics-api.binimum.org/";
+    // SamGram: AMLL endpoints, from the Lyrics Sources plugin by
+    // @idkwhatlhavetodotobewithyou & @meeownnews. The search API is
+    // LRCLIB-compatible; the lyrics endpoint returns Apple Music TTML.
+    private static final String AMLL_SEARCH = "https://api.amll.dev/v1/lrclib/search";
+    private static final String AMLL_GET = "https://api.amll.dev/v1/lyrics/get";
     private static final String CHINESE = "zh";
     private static final String[] TTML_HEADERS = {"Accept", "application/ttml+xml, application/xml;q=0.9, */*;q=0.5"};
 
@@ -409,6 +414,89 @@ final class LyricsSources {
         }
         final String ttml = LyricsRepository.request(HttpUrl.get(link), TTML_HEADERS, null, 1);
         return ttml == null ? null : TtmlLyricsReader.read(ttml, Lyrics.SOURCE_ONLINE, LyricsProvider.BINIMUM.title, LocaleController.getInstance().getCurrentLocale());
+    }
+
+    // SamGram: AMLL provider (Apple Music TTML via api.amll.dev), ported
+    // from the Lyrics Sources plugin by @idkwhatlhavetodotobewithyou &
+    // @meeownnews. Search returns LRCLIB-shaped rows; the TTML itself is
+    // fetched per row id and parsed with the existing TtmlLyricsReader.
+    static Lyrics requestAmll(TrackQuery q) throws Exception {
+        if (TextUtils.isEmpty(q.artist())) {
+            return null;
+        }
+        final HttpUrl.Builder url = HttpUrl.get(AMLL_SEARCH).newBuilder()
+                .addQueryParameter("track_name", q.title())
+                .addQueryParameter("artist_name", q.artist());
+        final String body = LyricsRepository.get(url.build());
+        final JSONArray rows = body != null ? new JSONArray(body) : null;
+        if (rows == null) {
+            return null;
+        }
+        // Rank plausible rows by duration difference, best first.
+        final ArrayList<JSONObject> ranked = new ArrayList<>();
+        final ArrayList<Integer> diffs = new ArrayList<>();
+        for (int i = 0; i < rows.length(); i++) {
+            final JSONObject row = rows.optJSONObject(i);
+            if (row == null) {
+                continue;
+            }
+            final ArrayList<String> artists = new ArrayList<>();
+            artists.add(row.optString("artistName"));
+            final int diff = matchDiff(q, row.optString("trackName"), artists,
+                    (int) Math.round(row.optDouble("duration", 0)));
+            if (diff < 0) {
+                continue;
+            }
+            int pos = 0;
+            while (pos < diffs.size() && diffs.get(pos) <= diff) {
+                pos++;
+            }
+            ranked.add(pos, row);
+            diffs.add(pos, diff);
+        }
+        Lyrics fallback = null;
+        // Try the TTML endpoint for up to 3 best rows (plugin parity);
+        // keep the best synced/plain row text as fallback.
+        for (int i = 0; i < ranked.size() && i < 3; i++) {
+            final JSONObject row = ranked.get(i);
+            if (row.optBoolean("instrumental", false)) {
+                return Lyrics.instrumental(Lyrics.SOURCE_ONLINE, LyricsProvider.AMLL.title);
+            }
+            if (fallback == null) {
+                fallback = amllRowText(row);
+            }
+            final Object id = row.isNull("id") ? null : row.opt("id");
+            if (id == null) {
+                continue;
+            }
+            try {
+                final String richBody = LyricsRepository.get(HttpUrl.get(AMLL_GET).newBuilder()
+                        .addQueryParameter("id", String.valueOf(id))
+                        .build());
+                final JSONObject data = richBody != null ? new JSONObject(richBody).optJSONObject("data") : null;
+                final String ttml = data != null && !data.isNull("lyrics") ? data.optString("lyrics") : null;
+                final Lyrics parsed = TextUtils.isEmpty(ttml) ? null
+                        : TtmlLyricsReader.read(ttml, Lyrics.SOURCE_ONLINE, LyricsProvider.AMLL.title,
+                                LocaleController.getInstance().getCurrentLocale());
+                if (parsed != null && parsed.synced) {
+                    return parsed;
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        }
+        return fallback;
+    }
+
+    private static Lyrics amllRowText(JSONObject row) {
+        final String syncedText = row.isNull("syncedLyrics") ? null : row.optString("syncedLyrics");
+        final Lyrics synced = Lyrics.parse(syncedText, Lyrics.SOURCE_ONLINE, LyricsProvider.AMLL.title);
+        if (synced != null && synced.synced) {
+            return synced;
+        }
+        final String plainText = row.isNull("plainLyrics") ? null : row.optString("plainLyrics");
+        final Lyrics plain = Lyrics.parse(plainText, Lyrics.SOURCE_ONLINE, LyricsProvider.AMLL.title);
+        return plain != null ? plain : synced;
     }
 
     private static Lyrics fromCatalogText(TrackQuery q, String text, String name) {
