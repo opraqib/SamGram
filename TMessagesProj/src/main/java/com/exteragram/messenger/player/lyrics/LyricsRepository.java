@@ -230,7 +230,7 @@ public final class LyricsRepository {
     private static boolean hasWordTiming(LyricsProvider provider) {
         return provider == LyricsProvider.LRCMUX || provider == LyricsProvider.DEEZER || provider == LyricsProvider.NETEASE
                 || provider == LyricsProvider.BETTER_LYRICS || provider == LyricsProvider.BINIMUM
-                || provider == LyricsProvider.AMLL;
+                || provider == LyricsProvider.AMLL || provider == LyricsProvider.KARALYR;
     }
 
     private static boolean fits(TrackQuery query, Lyrics lyrics) {
@@ -389,6 +389,7 @@ public final class LyricsRepository {
             case BETTER_LYRICS -> LyricsSources.requestBetterLyrics(query);
             case BINIMUM -> LyricsSources.requestBinimum(query);
             case AMLL -> LyricsSources.requestAmll(query);
+            case KARALYR -> LyricsSources.requestKaralyr(query);
         };
     }
 

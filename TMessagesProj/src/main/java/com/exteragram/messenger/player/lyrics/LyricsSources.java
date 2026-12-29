@@ -60,6 +60,11 @@ final class LyricsSources {
     // LRCLIB-compatible; the lyrics endpoint returns Apple Music TTML.
     private static final String AMLL_SEARCH = "https://api.amll.dev/v1/lrclib/search";
     private static final String AMLL_GET = "https://api.amll.dev/v1/lyrics/get";
+    // SamGram: Karalyr endpoints, from the Lyrics Sources plugin by
+    // @idkwhatlhavetodotobewithyou & @meeownnews. LRCLIB-shaped JSON
+    // API (exact /get plus /search), word-synced, no key required.
+    private static final String KARALYR_GET = "https://www.karalyr.com/api/get";
+    private static final String KARALYR_SEARCH = "https://www.karalyr.com/api/search";
     private static final String CHINESE = "zh";
     private static final String[] TTML_HEADERS = {"Accept", "application/ttml+xml, application/xml;q=0.9, */*;q=0.5"};
 
@@ -496,6 +501,103 @@ final class LyricsSources {
         }
         final String plainText = row.isNull("plainLyrics") ? null : row.optString("plainLyrics");
         final Lyrics plain = Lyrics.parse(plainText, Lyrics.SOURCE_ONLINE, LyricsProvider.AMLL.title);
+        return plain != null ? plain : synced;
+    }
+
+    // SamGram: Karalyr provider (karalyr.com), ported from the Lyrics
+    // Sources plugin by @idkwhatlhavetodotobewithyou & @meeownnews.
+    // The plugin treats it as an LRCLIB-shaped source: exact /get with
+    // track/artist/album/duration, then /search rows carrying
+    // syncedLyrics/plainLyrics and optionally a word-timed lyricsfile.
+    // Rows are gated by title/artist/duration match (matchDiff) and
+    // ranked by duration difference, word-timed first; any failure
+    // returns null so other providers still get their turn.
+    static Lyrics requestKaralyr(TrackQuery q) throws Exception {
+        if (!TextUtils.isEmpty(q.artist())) {
+            try {
+                final HttpUrl.Builder url = HttpUrl.get(KARALYR_GET).newBuilder()
+                        .addQueryParameter("track_name", q.title())
+                        .addQueryParameter("artist_name", q.artist());
+                if (!TextUtils.isEmpty(q.album())) {
+                    url.addQueryParameter("album_name", q.album());
+                }
+                if (q.duration() > 0) {
+                    url.addQueryParameter("duration", String.valueOf(q.duration()));
+                }
+                final String body = LyricsRepository.get(url.build());
+                if (body != null) {
+                    final JSONObject row = new JSONObject(body);
+                    if (karalyrDiff(q, row) >= 0) {
+                        final Lyrics found = karalyrRow(row);
+                        if (found != null) {
+                            return found;
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        }
+        final HttpUrl.Builder url = HttpUrl.get(KARALYR_SEARCH).newBuilder()
+                .addQueryParameter("track_name", q.title());
+        if (!TextUtils.isEmpty(q.artist())) {
+            url.addQueryParameter("artist_name", q.artist());
+        }
+        final String body = LyricsRepository.get(url.build());
+        final JSONArray rows = body != null ? new JSONArray(body) : null;
+        if (rows == null) {
+            return null;
+        }
+        Lyrics best = null;
+        int bestScore = Integer.MIN_VALUE;
+        for (int i = 0; i < rows.length(); i++) {
+            final JSONObject row = rows.optJSONObject(i);
+            if (row == null) {
+                continue;
+            }
+            final int diff = karalyrDiff(q, row);
+            if (diff < 0) {
+                continue;
+            }
+            final Lyrics found = karalyrRow(row);
+            if (found == null) {
+                continue;
+            }
+            int score = found.timedWords ? 50 : found.synced ? 40 : 0;
+            score -= Math.min(diff, 60);
+            if (score > bestScore) {
+                bestScore = score;
+                best = found;
+            }
+        }
+        return best;
+    }
+
+    private static int karalyrDiff(TrackQuery q, JSONObject row) {
+        final ArrayList<String> artists = new ArrayList<>();
+        artists.add(row.optString("artistName"));
+        return matchDiff(q, row.optString("trackName"), artists,
+                (int) Math.round(row.optDouble("duration", 0)));
+    }
+
+    private static Lyrics karalyrRow(JSONObject row) {
+        if (row.optBoolean("instrumental", false)) {
+            return Lyrics.instrumental(Lyrics.SOURCE_ONLINE, LyricsProvider.KARALYR.title);
+        }
+        final String lyricsfile = row.isNull("lyricsfile") ? null : row.optString("lyricsfile");
+        if (!TextUtils.isEmpty(lyricsfile)) {
+            final Lyrics words = LrclibWordFile.read(lyricsfile, Lyrics.SOURCE_ONLINE, LyricsProvider.KARALYR.title);
+            if (words != null && words.timedWords) {
+                return words;
+            }
+        }
+        final String syncedText = row.isNull("syncedLyrics") ? null : row.optString("syncedLyrics");
+        final Lyrics synced = Lyrics.parse(syncedText, Lyrics.SOURCE_ONLINE, LyricsProvider.KARALYR.title);
+        if (synced != null && synced.synced) {
+            return synced;
+        }
+        final String plainText = row.isNull("plainLyrics") ? null : row.optString("plainLyrics");
+        final Lyrics plain = Lyrics.parse(plainText, Lyrics.SOURCE_ONLINE, LyricsProvider.KARALYR.title);
         return plain != null ? plain : synced;
     }
 

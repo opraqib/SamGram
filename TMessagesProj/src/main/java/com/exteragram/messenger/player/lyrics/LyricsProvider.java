@@ -31,7 +31,14 @@ public enum LyricsProvider {
     // Sources plugin by @idkwhatlhavetodotobewithyou & @meeownnews.
     // Last in enum order = last fallback priority; not in the default
     // provider set, so it stays opt-in via provider selection.
-    AMLL("amll", "AMLL TTML");
+    AMLL("amll", "AMLL TTML"),
+    // SamGram: Karalyr provider, ported from the Lyrics Sources plugin
+    // by @idkwhatlhavetodotobewithyou & @meeownnews. Last in enum order
+    // = last fallback priority; not in the default provider set, so it
+    // stays opt-in via provider selection. (Genius was skipped: the
+    // plugin's route is HTML scraping with a spoofed browser UA — see
+    // SamGram genius-notes.)
+    KARALYR("karalyr", "Karalyr");
 
     public final String id;
     public final String title;
