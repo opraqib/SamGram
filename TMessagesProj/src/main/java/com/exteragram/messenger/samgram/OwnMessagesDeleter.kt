@@ -24,7 +24,7 @@ object OwnMessagesDeleter {
         val messagesController = MessagesController.getInstance(account)
         val peer = messagesController.getInputPeer(dialogId) ?: return
         val self = UserConfig.getInstance(account).currentUser ?: return
-        val fromId = messagesController.getInputPeer(self) ?: return
+        val fromId = MessagesController.getInputPeer(self) ?: return
         val before = ConnectionsManager.getInstance(account).currentTime
         val ids = ArrayList<Int>()
         searchPage(fragment, account, dialogId, topicId, peer, fromId, before, 0, ids)

@@ -421,7 +421,6 @@ public class DrawerHeaderView extends FrameLayout {
         }
     }
 
-    @Override
     // SamGram: play/pause drawer background video with drawer state
     public void setBackgroundVideoPlaying(boolean open) {
         backgroundController.setPlaying(open);
