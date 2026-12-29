@@ -3445,7 +3445,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                             peekView = view;
                             peekActive = true;
                             view.animate().scaleX(1.035f).scaleY(1.035f).setDuration(90).start();
-                            onItemClick(position, view, messageObject, 0, mediaPage.selectedType);
+                            SharedMediaLayout.this.onItemClick(position, view, messageObject, 0, mediaPage.selectedType);
                             return true;
                         }
                         return false;
