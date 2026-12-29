@@ -386,6 +386,15 @@ fun isGhostTypingHidden(): Boolean = ghostMode && ghostHideTyping
 fun isGhostReadHidden(): Boolean = ghostMode && ghostHideReadReceipts
 fun isGhostStoryViewsHidden(): Boolean = ghostMode && ghostHideStoryViews
 
+// SamGram: Message History (AyuGram-inspired deleted/edited history);
+// master off by default, sub-toggles only matter when master is on.
+var messageHistoryEnabled by BooleanPref(false)
+var messageHistoryDeleted by BooleanPref(true)
+var messageHistoryEdited by BooleanPref(true)
+
+fun isMessageHistoryDeletedEnabled(): Boolean = messageHistoryEnabled && messageHistoryDeleted
+fun isMessageHistoryEditedEnabled(): Boolean = messageHistoryEnabled && messageHistoryEdited
+
 // Event icon style
 var eventType by IntegerPref(0)
 var navigationDrawer by BooleanPref(false)

@@ -52,6 +52,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.util.Consumer;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.samgram.MessageHistory;
 import com.exteragram.messenger.plugins.hooks.PluginsHooks;
 import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.regdate.RegDateController;
@@ -20203,6 +20204,10 @@ public class MessagesController extends BaseController implements NotificationCe
 
 
         if (editingMessages != null) {
+            // SamGram Message History: capture originals before putMessages
+            // overwrites them (capture posts to the same FIFO storage queue
+            // first). No-op unless enabled in Chats preferences.
+            MessageHistory.captureEdited(currentAccount, getMessagesStorage(), editingMessages);
             for (int b = 0, size = editingMessages.size(); b < size; b++) {
                 TLRPC.TL_messages_messages messagesRes = new TLRPC.TL_messages_messages();
                 ArrayList<MessageObject> messageObjects = editingMessages.valueAt(b);
@@ -21604,6 +21609,10 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         if (deletedMessages != null) {
+            // SamGram Message History: capture snapshots before the delete
+            // runnables below are posted to the FIFO storage queue. No-op
+            // unless enabled in Chats preferences.
+            MessageHistory.captureDeleted(currentAccount, getMessagesStorage(), deletedMessages);
             for (int a = 0, size = deletedMessages.size(); a < size; a++) {
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);

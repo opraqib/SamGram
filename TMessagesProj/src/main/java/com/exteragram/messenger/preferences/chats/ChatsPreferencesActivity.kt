@@ -198,7 +198,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         GHOST_HIDE_ONLINE,
         GHOST_HIDE_TYPING,
         GHOST_HIDE_READ_RECEIPTS,
-        GHOST_HIDE_STORY_VIEWS;
+        GHOST_HIDE_STORY_VIEWS,
+        // SamGram Message History (appended at end: item ids are ordinal-based)
+        MESSAGE_HISTORY_ENABLED,
+        MESSAGE_HISTORY_DELETED,
+        MESSAGE_HISTORY_EDITED;
 
         val id: Int = ordinal + 1
     }
@@ -561,6 +565,13 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.GHOST_HIDE_READ_RECEIPTS, "Hide read receipts", ghostHideReadReceipts, linkAlias = "ghostHideReadReceipts"))
         items.add(uCheck(ChatsItem.GHOST_HIDE_STORY_VIEWS, "Hide story views", ghostHideStoryViews, linkAlias = "ghostHideStoryViews"))
         items.add(UItem.asShadow("Turning Ghost Mode on enables all four signals; turn any back off to show that signal again. Chats still look read on this device, and unread counts on your other devices will not clear until you open them there. Sending a message still shows you were active."))
+
+        // SamGram: Message History (AyuGram-inspired)
+        items.add(UItem.asHeader("Message History"))
+        items.add(uCheck(ChatsItem.MESSAGE_HISTORY_ENABLED, "Save deleted and edited messages", messageHistoryEnabled, linkAlias = "messageHistoryEnabled"))
+        items.add(uCheck(ChatsItem.MESSAGE_HISTORY_DELETED, "Save deleted messages", messageHistoryDeleted, linkAlias = "messageHistoryDeleted"))
+        items.add(uCheck(ChatsItem.MESSAGE_HISTORY_EDITED, "Save edited messages (original text)", messageHistoryEdited, linkAlias = "messageHistoryEdited"))
+        items.add(UItem.asShadow("Keeps a local copy of messages other people delete or edit, on this device only. Nothing is uploaded. Only messages already loaded on this device can be saved, and media files are not copied. History viewer is coming in a later update."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -723,6 +734,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.GHOST_HIDE_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostHideTyping = it }
             ChatsItem.GHOST_HIDE_READ_RECEIPTS -> toggleBooleanSettingAndRefresh(item) { ghostHideReadReceipts = it }
             ChatsItem.GHOST_HIDE_STORY_VIEWS -> toggleBooleanSettingAndRefresh(item) { ghostHideStoryViews = it }
+            ChatsItem.MESSAGE_HISTORY_ENABLED -> toggleBooleanSettingAndRefresh(item) { messageHistoryEnabled = it }
+            ChatsItem.MESSAGE_HISTORY_DELETED -> toggleBooleanSettingAndRefresh(item) { messageHistoryDeleted = it }
+            ChatsItem.MESSAGE_HISTORY_EDITED -> toggleBooleanSettingAndRefresh(item) { messageHistoryEdited = it }
             else -> {}
         }
     }
