@@ -23,11 +23,14 @@ import android.content.Context;
 import android.graphics.Camera;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -106,6 +109,16 @@ public class PlayerCoverView extends View {
     private final float[] canvasTargets = new float[SLOTS];
     private final RectF thumbRect = new RectF();
     private final Paint containerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // SamGram LastWave cover melt (credit Raqib): gradient overlay fading the
+    // cover's lower part into the sheet background colour.
+    private final Paint meltPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path meltPath = new Path();
+    private boolean meltEnabled;
+    private int meltColor;
+    private LinearGradient meltShader;
+    private float meltShaderTop;
+    private float meltShaderBottom;
+    private int meltShaderColor;
     private final RectF coverRect = new RectF();
     private final RectF drawRect = new RectF();
     private Drawable placeholderIcon;
@@ -249,6 +262,15 @@ public class PlayerCoverView extends View {
             placeholderIcon.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
         }
         invalidate();
+    }
+
+    /** SamGram LastWave: fade the cover bottom into {@code color} (sheet bg). */
+    public void setMelt(boolean enabled, int color) {
+        if (meltEnabled != enabled || meltColor != color) {
+            meltEnabled = enabled;
+            meltColor = color;
+            invalidate();
+        }
     }
 
     public void setCoverRect(float left, float top, float size, float radius, float compact) {
@@ -873,6 +895,27 @@ public class PlayerCoverView extends View {
             motionReceiver.setImageCoords(drawRect.left, drawRect.top, drawRect.width(), drawRect.height());
             motionReceiver.setAlpha(alpha * motionAlpha);
             motionReceiver.draw(canvas);
+        }
+        if (meltEnabled && index == current && compact < 0.5f && canvasAmount == 0f) {
+            // Plugin fade: starts 38% down the art, transparent -> 60% -> bg.
+            final float fadeTop = drawRect.top + drawRect.height() * 0.38f;
+            if (meltShader == null || meltShaderTop != fadeTop || meltShaderBottom != drawRect.bottom || meltShaderColor != meltColor) {
+                meltShaderTop = fadeTop;
+                meltShaderBottom = drawRect.bottom;
+                meltShaderColor = meltColor;
+                meltShader = new LinearGradient(0f, fadeTop, 0f, drawRect.bottom,
+                        new int[]{meltColor & 0x00FFFFFF, (meltColor & 0x00FFFFFF) | 0x99000000, meltColor},
+                        null, Shader.TileMode.CLAMP);
+            }
+            meltPaint.setShader(meltShader);
+            meltPaint.setAlpha((int) (0xFF * alpha));
+            meltPath.reset();
+            meltPath.addRoundRect(drawRect, r, r, Path.Direction.CW);
+            final int save = canvas.save();
+            canvas.clipPath(meltPath);
+            canvas.drawRect(drawRect.left, fadeTop, drawRect.right, drawRect.bottom, meltPaint);
+            canvas.restoreToCount(save);
+            meltPaint.setShader(null);
         }
         if (tilted) {
             canvas.restore();

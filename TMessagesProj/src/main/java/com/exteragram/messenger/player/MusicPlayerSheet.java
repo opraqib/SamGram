@@ -32,7 +32,9 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.LruCache;
@@ -1873,6 +1875,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             }
         }
         coverView.setColors(c.tonal, c.onTonal);
+        coverView.setMelt(PlayerSkin.isLastWave(skinStyle), c.background);
         seekBar.setColors(c.wave, c.track, c.buffer, ColorUtils.setAlphaComponent(c.text, 0xF0), c.background);
         timeView.setTextColor(c.textSecondary);
         durationView.setTextColor(c.textSecondary);
@@ -1897,17 +1900,26 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
     private void applySkinChrome(int skinStyle) {
         final boolean glassSkin = PlayerSkin.isSkinned(skinStyle);
         final boolean lastWave = PlayerSkin.isLastWave(skinStyle);
+        // LastWave typeface: Manrope (OFL) at plugin weights; stock otherwise.
+        final Typeface manrope = lastWave ? PlayerSkin.manrope(getContext()) : null;
         for (int i = 0; i < 2; i++) {
             final TextView title = i == 0 ? titleView.getTextView() : titleView.getNextTextView();
             final TextView artist = i == 0 ? artistView.getTextView() : artistView.getNextTextView();
             if (title != null) {
                 title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, lastWave ? 24 : glassSkin ? 22 : 20);
                 title.setLetterSpacing(glassSkin ? -0.01f : 0f);
+                applySkinTypeface(title, manrope, 800, AndroidUtilities.bold());
             }
             if (artist != null) {
                 artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, glassSkin ? 16 : 15);
+                applySkinTypeface(artist, manrope, 700, AndroidUtilities.regular());
             }
         }
+        applySkinTypeface(headerTitle, manrope, 800, AndroidUtilities.bold());
+        applySkinTypeface(headerSubtitle, manrope, 500, AndroidUtilities.regular());
+        applySkinTypeface(timeView, manrope, 700, AndroidUtilities.regular());
+        applySkinTypeface(durationView, manrope, 700, AndroidUtilities.regular());
+        controlsView.setLastWaveStyle(lastWave, manrope);
         if (lastWave) {
             // LastWave bold seek: thick played pill, slim wave, round thumb.
             seekBar.setWaveStyle(6f, 1.2f, 40f, 16f, 8f, 12f);
@@ -1918,6 +1930,16 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             seekBar.setWaveStyle(4f, 3f, 40f, 24f, 4f, 18f);
         }
         playerLayout.invalidate();
+    }
+
+    private static void applySkinTypeface(TextView view, Typeface manrope, int weight, Typeface stock) {
+        if (view == null) {
+            return;
+        }
+        view.setTypeface(manrope != null ? manrope : stock);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            view.setFontVariationSettings(manrope != null ? "'wght' " + weight : null);
+        }
     }
 
     private void updateNavigationBar(PlayerColors c) {
@@ -1941,20 +1963,22 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
     private void onToggleProgress() {
         final int skinStyle = ExteraConfig.getPlayerSkinStyle();
         final PlayerColors c = PlayerSkin.isSkinned(skinStyle) ? PlayerSkin.transformColors(colors, skinStyle) : colors;
-        applyToggle(shuffleButton, shuffleBackground, c, true);
-        applyToggle(repeatButton, repeatBackground, c, true);
-        applyToggle(profileButton, profileBackground, c, false);
+        final boolean lastWave = PlayerSkin.isLastWave(skinStyle);
+        applyToggle(shuffleButton, shuffleBackground, c, true, lastWave);
+        applyToggle(repeatButton, repeatBackground, c, true, lastWave);
+        applyToggle(profileButton, profileBackground, c, false, lastWave);
         applySpeedColors(c);
     }
 
     private void updateToggleColors() {
         final int skinStyle = ExteraConfig.getPlayerSkinStyle();
         final PlayerColors c = PlayerSkin.isSkinned(skinStyle) ? PlayerSkin.transformColors(colors, skinStyle) : colors;
-        applyToggle(shuffleButton, shuffleBackground, c, true);
-        applyToggle(repeatButton, repeatBackground, c, true);
+        final boolean lastWave = PlayerSkin.isLastWave(skinStyle);
+        applyToggle(shuffleButton, shuffleBackground, c, true, lastWave);
+        applyToggle(repeatButton, repeatBackground, c, true, lastWave);
         applyModeSegment(lyricsButton, lyricsBackground, c);
         applyModeSegment(queueButton, queueBackground, c);
-        applyToggle(profileButton, profileBackground, c, false);
+        applyToggle(profileButton, profileBackground, c, false, lastWave);
         applySpeedColors(c);
     }
 
@@ -1966,10 +1990,13 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         speedButton.invalidate();
     }
 
-    private static void applyToggle(ImageView view, ExpressiveStateDrawable background, PlayerColors c, boolean dot) {
+    private static void applyToggle(ImageView view, ExpressiveStateDrawable background, PlayerColors c, boolean dot, boolean lastWave) {
         final int content = ColorUtils.blendARGB(c.icon, c.accent, background.getSelectProgress());
         setIconTint(view, background, content);
-        background.setColors(content, 0).setDot(dot ? c.accent : 0, TOGGLE_DOT_DP);
+        // LastWave: shuffle/repeat/profile sit on always-shown pill surfaces
+        // (plugin btn colour); stock/Glass keep the transparent container.
+        background.setAlwaysShowContainer(lastWave);
+        background.setColors(content, lastWave ? c.tonal : 0).setDot(dot ? c.accent : 0, TOGGLE_DOT_DP);
     }
 
     private static void setIconTint(ImageView view, ExpressiveStateDrawable background, int content) {

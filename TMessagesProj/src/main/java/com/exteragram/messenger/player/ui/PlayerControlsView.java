@@ -26,7 +26,9 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -82,7 +84,17 @@ public class PlayerControlsView extends View {
     private static final float LOADING_STROKE_DP = 3f;
     private static final int LOADING_SIZE_DP = 26;
 
+    // SamGram LastWave skin (credit Raqib): round 53dp prev/next and a wide
+    // labelled Pause/Play pill (177.5 x 54.5dp in the plugin, capped by the
+    // width this view actually gets between the shuffle/repeat buttons).
+    private static final float LASTWAVE_SKIP_SIZE_DP = 53f;
+    private static final float LASTWAVE_PLAY_WIDTH_DP = 177.5f;
+    private static final float LASTWAVE_PLAY_HEIGHT_DP = 54.5f;
+    private static final float LASTWAVE_PLAY_RADIUS_DP = 22f;
+    private static final float LASTWAVE_LABEL_DP = 17f;
+
     private final Paint containerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF[] buttonRects = {new RectF(), new RectF(), new RectF()};
     private final Rect iconBounds = new Rect();
 
@@ -103,6 +115,8 @@ public class PlayerControlsView extends View {
     private int onTonalColor;
     private PorterDuffColorFilter skipIconFilter;
     private int accentColor;
+    private int onAccentColor;
+    private boolean lastWave;
 
     private boolean playing;
     private boolean loading;
@@ -164,14 +178,33 @@ public class PlayerControlsView extends View {
     public void setColors(int tonalColor, int onTonalColor, int accentColor, int onAccentColor) {
         this.tonalColor = tonalColor;
         this.accentColor = accentColor;
+        this.onAccentColor = onAccentColor;
         if (this.onTonalColor != onTonalColor || skipIconFilter == null) {
             this.onTonalColor = onTonalColor;
             skipIconFilter = new PorterDuffColorFilter(onTonalColor, PorterDuff.Mode.SRC_IN);
             prevDrawable.setColorFilter(skipIconFilter);
             nextDrawable.setColorFilter(skipIconFilter);
         }
-        playPauseDrawable.setColor(onAccentColor);
-        loadingDrawable.setColor(onAccentColor);
+        // LastWave pill is a tonal surface with white content, not accent.
+        final int playContent = lastWave ? onTonalColor : onAccentColor;
+        playPauseDrawable.setColor(playContent);
+        loadingDrawable.setColor(playContent);
+        invalidate();
+    }
+
+    /** SamGram LastWave skin toggle; stock geometry/label when off. */
+    public void setLastWaveStyle(boolean lastWave, Typeface labelTypeface) {
+        labelPaint.setTypeface(labelTypeface);
+        labelPaint.setTextSize(dpf2(LASTWAVE_LABEL_DP));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            labelPaint.setFontVariationSettings("'wght' 800");
+        }
+        if (this.lastWave != lastWave) {
+            this.lastWave = lastWave;
+            updateTargets(true);
+            // Icon colour depends on the skin; re-apply the last colours.
+            setColors(tonalColor, onTonalColor, accentColor, onAccentColor);
+        }
         invalidate();
     }
 
@@ -213,20 +246,25 @@ public class PlayerControlsView extends View {
     }
 
     private float getPlayWidth() {
-        return dpf2(PLAY_WIDTH_DP);
+        if (!lastWave) {
+            return dpf2(PLAY_WIDTH_DP);
+        }
+        final float available = getWidth() - getSkipSize() * 2 - dpf2(GAP_DP) * 2;
+        return Math.min(dpf2(LASTWAVE_PLAY_WIDTH_DP), Math.max(dpf2(PLAY_WIDTH_DP), available));
     }
 
     private float getPlayHeight() {
-        return dpf2(PLAY_HEIGHT_DP);
+        return dpf2(lastWave ? LASTWAVE_PLAY_HEIGHT_DP : PLAY_HEIGHT_DP);
     }
 
     private float getSkipSize() {
-        return dpf2(SKIP_SIZE_DP);
+        return dpf2(lastWave ? LASTWAVE_SKIP_SIZE_DP : SKIP_SIZE_DP);
     }
 
     private void updateTargets(boolean animated) {
         final float skip = getSkipSize();
-        final float play = playing ? getPlayWidth() : getPlayHeight();
+        // LastWave pill stays wide in both states (Pause / Play label).
+        final float play = lastWave || playing ? getPlayWidth() : getPlayHeight();
         float wPrev = skip;
         float wPlay = play;
         float wNext = skip;
@@ -244,7 +282,8 @@ public class PlayerControlsView extends View {
         final float rSkip = skip / 2f;
         final float rPrev = pressed == BUTTON_PREV ? dpf2(SKIP_PRESSED_RADIUS_DP) : rSkip;
         final float rNext = pressed == BUTTON_NEXT ? dpf2(SKIP_PRESSED_RADIUS_DP) : rSkip;
-        final float rPlay = pressed == BUTTON_PLAY ? dpf2(PLAY_PRESSED_RADIUS_DP) : playing ? dpf2(PLAY_RADIUS_DP) : getPlayHeight() / 2f;
+        final float rPlay = lastWave ? dpf2(pressed == BUTTON_PLAY ? PLAY_PRESSED_RADIUS_DP : LASTWAVE_PLAY_RADIUS_DP)
+                : pressed == BUTTON_PLAY ? dpf2(PLAY_PRESSED_RADIUS_DP) : playing ? dpf2(PLAY_RADIUS_DP) : getPlayHeight() / 2f;
         final float[] w = {wPrev, wPlay, wNext};
         final float[] r = {rPrev, rPlay, rNext};
         for (int i = 0; i < 3; i++) {
@@ -265,7 +304,9 @@ public class PlayerControlsView extends View {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         final int width = MeasureSpec.getSize(widthMeasureSpec);
-        final int height = (int) Math.ceil(getPlayHeight());
+        // Always the stock transport height; a shorter LastWave pill is
+        // centred inside it so shuffle/repeat stay aligned.
+        final int height = (int) Math.ceil(dpf2(PLAY_HEIGHT_DP));
         setMeasuredDimension(width, height);
     }
 
@@ -320,7 +361,7 @@ public class PlayerControlsView extends View {
     }
 
     private void drawPlay(Canvas canvas, RectF r, float radius) {
-        containerPaint.setColor(accentColor);
+        containerPaint.setColor(lastWave ? tonalColor : accentColor);
         if (!playEnabled) {
             containerPaint.setAlpha((int) (containerPaint.getAlpha() * 0.6f));
         }
@@ -333,10 +374,26 @@ public class PlayerControlsView extends View {
             return;
         }
         final int size = dp(PLAY_ICON_DP);
-        iconBounds.set((int) (r.centerX() - size / 2f), (int) (r.centerY() - size / 2f), (int) (r.centerX() + size / 2f), (int) (r.centerY() + size / 2f));
+        if (!lastWave) {
+            iconBounds.set((int) (r.centerX() - size / 2f), (int) (r.centerY() - size / 2f), (int) (r.centerX() + size / 2f), (int) (r.centerY() + size / 2f));
+            playPauseDrawable.setBounds(iconBounds);
+            playPauseDrawable.setAlpha(playEnabled ? 0xFF : 0x99);
+            playPauseDrawable.draw(canvas);
+            return;
+        }
+        // Icon + Pause/Play label as one centred group (plugin geometry).
+        final String label = getString(playing ? R.string.AccActionPause : R.string.AccActionPlay);
+        final float textWidth = labelPaint.measureText(label);
+        final float gap = dpf2(6f);
+        final float groupLeft = r.centerX() - (size + gap + textWidth) / 2f;
+        iconBounds.set((int) groupLeft, (int) (r.centerY() - size / 2f), (int) (groupLeft + size), (int) (r.centerY() + size / 2f));
         playPauseDrawable.setBounds(iconBounds);
         playPauseDrawable.setAlpha(playEnabled ? 0xFF : 0x99);
         playPauseDrawable.draw(canvas);
+        labelPaint.setColor(onTonalColor);
+        labelPaint.setAlpha(playEnabled ? 0xFF : 0x99);
+        final Paint.FontMetrics fm = labelPaint.getFontMetrics();
+        canvas.drawText(label, groupLeft + size + gap, r.centerY() - (fm.ascent + fm.descent) / 2f, labelPaint);
     }
 
     @Override

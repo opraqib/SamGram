@@ -1,9 +1,11 @@
 package com.exteragram.messenger.player.skins
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import androidx.core.graphics.ColorUtils
 import com.exteragram.messenger.player.PlayerColors
 
@@ -35,6 +37,28 @@ object PlayerSkin {
     // into a dark tint of itself, round pill buttons, bold seek.
     const val LASTWAVE_COVER_RADIUS_DP = 24
     const val LASTWAVE_COMPACT_COVER_RADIUS_DP = 14
+
+    private var cachedManrope: Typeface? = null
+    private var manropeTried = false
+
+    /**
+     * Manrope (SIL OFL 1.1, licence shipped in assets/fonts/OFL_manrope.txt),
+     * the LastWave typeface from Raqib's plugin. Variable font; weights are
+     * selected with fontVariationSettings where the platform supports it.
+     * Returns null if the asset cannot be loaded, so callers keep stock type.
+     */
+    @JvmStatic
+    fun manrope(context: Context): Typeface? {
+        if (!manropeTried) {
+            manropeTried = true
+            cachedManrope = try {
+                Typeface.createFromAsset(context.assets, "fonts/manrope.ttf")
+            } catch (e: Exception) {
+                null
+            }
+        }
+        return cachedManrope
+    }
 
     private var cachedShader: LinearGradient? = null
     private var cachedTop = 0
