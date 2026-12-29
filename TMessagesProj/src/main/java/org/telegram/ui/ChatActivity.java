@@ -134,6 +134,7 @@ import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.samgram.OwnMessagesDeleter;
 import com.exteragram.messenger.export.ui.ExportActivity;
 import com.exteragram.messenger.player.PlayerLauncher;
 import com.exteragram.messenger.player.mini.MiniPlayerUiHelper;
@@ -1906,6 +1907,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_search = -1;
     private final static int chat_menu_options = -2;
     private final static int clear_history = 15;
+    private final static int delete_own_messages = 99; // SamGram
     private final static int delete_chat = 16;
     private final static int share_contact = 17;
     private final static int mute = 18;
@@ -4289,6 +4291,9 @@ public class ChatActivity extends BaseFragment implements
                         return;
                     }
                     showDialog(AlertsCreator.createTTLAlert(getParentActivity(), currentEncryptedChat, themeDelegate).create());
+                } else if (id == delete_own_messages) {
+                    // SamGram: count-then-confirm happens inside the helper
+                    OwnMessagesDeleter.start(ChatActivity.this, currentAccount, dialog_id, (int) getTopicId());
                 } else if (id == clear_history || id == delete_chat || id == auto_delete_timer) {
                     if (getParentActivity() == null) {
                         return;
@@ -4880,6 +4885,11 @@ public class ChatActivity extends BaseFragment implements
             }
             if (currentUser != null && currentUser.self && chatMode == MODE_DEFAULT) {
                 headerItem.lazilyAddSubItem(export_history, R.drawable.msg_download, LocaleController.getString(R.string.ExportChatHistory));
+            }
+            // SamGram: Own Messages Deleter (native port, credit Raqib)
+            if (ExteraConfig.getShowDeleteOwnMessages() && currentEncryptedChat == null
+                    && !(currentUser != null && currentUser.self)) {
+                headerItem.lazilyAddSubItem(delete_own_messages, R.drawable.msg_delete, "Delete own messages");
             }
             if (!isTopic && !ChatObject.isMonoForum(currentChat)) {
                 clearHistoryItem = headerItem.lazilyAddSubItem(clear_history, R.drawable.msg_clear,
