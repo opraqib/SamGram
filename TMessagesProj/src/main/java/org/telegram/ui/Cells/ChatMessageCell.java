@@ -103,6 +103,7 @@ import androidx.core.math.MathUtils;
 
 import com.exteragram.messenger.DividerStyle;
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.downloads.DownloadEtaTracker;
 import com.exteragram.messenger.api.dto.BadgeDTO;
 import com.exteragram.messenger.badges.BadgesController;
 import com.exteragram.messenger.components.BlendedReplyFileText;
@@ -1395,6 +1396,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     AnimatedTextView.AnimatedTextDrawable animatedInfoLayout2;
     StaticLayout loadingProgressLayout;
     private long loadingProgressLayoutHash;
+    // SamGram: Download Speed & ETA state (downloads only)
+    private String[] downloadEtaCandidates;
+    private boolean downloadEtaActive;
     private int infoX;
     int infoWidth;
 
@@ -16401,6 +16405,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     @Override
     public void onProgressDownload(String fileName, long downloadedSize, long totalSize) {
+        // SamGram: feed native Download Speed & ETA tracker (credit @Nedomyzekant)
+        downloadEtaActive = ExteraConfig.getDownloadEtaEnabled();
+        downloadEtaCandidates = downloadEtaActive
+                ? DownloadEtaTracker.update(fileName, downloadedSize, totalSize,
+                        ExteraConfig.getDownloadEtaShowSpeed(), ExteraConfig.getDownloadEtaShowEta())
+                : null;
         float progress = totalSize == 0 ? 0 : Math.min(1f, downloadedSize / (float) totalSize);
         currentMessageObject.loadedFileSize = downloadedSize;
         createLoadingProgressLayout(downloadedSize, totalSize);
@@ -16434,6 +16444,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     @Override
     public void onProgressUpload(String fileName, long uploadedSize, long totalSize, boolean isEncrypted) {
+        downloadEtaActive = false; // SamGram: ETA label is downloads-only (plugin parity)
         float progress = totalSize == 0 ? 0 : Math.min(1f, uploadedSize / (float) totalSize);
         currentMessageObject.loadedFileSize = uploadedSize;
         radialProgress.setProgress(progress, true);
@@ -16470,10 +16481,28 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return;
         }
         long hash = (loadedSize << 16) + totalSize;
+        // SamGram: include ETA label bucket so speed-only changes refresh the label
+        if (downloadEtaActive && downloadEtaCandidates != null && downloadEtaCandidates.length > 0) {
+            hash = hash * 31 + downloadEtaCandidates[0].hashCode();
+        }
         if (loadingProgressLayout != null && loadingProgressLayoutHash == hash) {
             return;
         }
         loadingProgressLayoutHash = hash;
+
+        if (downloadEtaActive && downloadEtaCandidates != null) {
+            int maxWidth = Math.max(Math.max(this.infoWidth, docTitleWidth), backgroundWidth - dp(48));
+            String chosen = downloadEtaCandidates[downloadEtaCandidates.length - 1];
+            for (String candidate : downloadEtaCandidates) {
+                if (Theme.chat_infoPaint.measureText(candidate) <= maxWidth) {
+                    chosen = candidate;
+                    break;
+                }
+            }
+            int etaWidth = (int) Math.ceil(Theme.chat_infoPaint.measureText(chosen));
+            loadingProgressLayout = new StaticLayout(chosen, Theme.chat_infoPaint, etaWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+            return;
+        }
 
         if (lastLoadingSizeTotal == 0) {
             lastLoadingSizeTotal = totalSize;
