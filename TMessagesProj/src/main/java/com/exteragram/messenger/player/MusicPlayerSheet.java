@@ -1847,11 +1847,11 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         // SamGram: Player Skins (native port, credit Raqib / @op_raqib).
         // A skin transforms the animated palette; stock look when off.
         final int skinStyle = ExteraConfig.getPlayerSkinStyle();
-        final boolean glassSkin = PlayerSkin.isGlass(skinStyle);
-        final PlayerColors c = glassSkin ? PlayerSkin.transformColors(base) : base;
+        final boolean glassSkin = PlayerSkin.isSkinned(skinStyle);
+        final PlayerColors c = glassSkin ? PlayerSkin.transformColors(base, skinStyle) : base;
         if (skinStyle != lastSkinStyle) {
             lastSkinStyle = skinStyle;
-            applySkinChrome(glassSkin);
+            applySkinChrome(skinStyle);
         }
         setBackgroundColor(c.background);
         updateNavigationBar(c);
@@ -1894,19 +1894,24 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
      * SamGram Player Skins: one-time chrome changes when the skin toggles.
      * Glass = larger title/artist, flatter pastel seek bar; off = stock.
      */
-    private void applySkinChrome(boolean glassSkin) {
+    private void applySkinChrome(int skinStyle) {
+        final boolean glassSkin = PlayerSkin.isSkinned(skinStyle);
+        final boolean lastWave = PlayerSkin.isLastWave(skinStyle);
         for (int i = 0; i < 2; i++) {
             final TextView title = i == 0 ? titleView.getTextView() : titleView.getNextTextView();
             final TextView artist = i == 0 ? artistView.getTextView() : artistView.getNextTextView();
             if (title != null) {
-                title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, glassSkin ? 22 : 20);
+                title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, lastWave ? 24 : glassSkin ? 22 : 20);
                 title.setLetterSpacing(glassSkin ? -0.01f : 0f);
             }
             if (artist != null) {
                 artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, glassSkin ? 16 : 15);
             }
         }
-        if (glassSkin) {
+        if (lastWave) {
+            // LastWave bold seek: thick played pill, slim wave, round thumb.
+            seekBar.setWaveStyle(6f, 1.2f, 40f, 16f, 8f, 12f);
+        } else if (glassSkin) {
             // Flat seek: thicker line, barely-there wave, pill handle.
             seekBar.setWaveStyle(5f, 0.6f, 40f, 12f, 6f, 10f);
         } else {
@@ -1934,7 +1939,8 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
     }
 
     private void onToggleProgress() {
-        final PlayerColors c = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) ? PlayerSkin.transformColors(colors) : colors;
+        final int skinStyle = ExteraConfig.getPlayerSkinStyle();
+        final PlayerColors c = PlayerSkin.isSkinned(skinStyle) ? PlayerSkin.transformColors(colors, skinStyle) : colors;
         applyToggle(shuffleButton, shuffleBackground, c, true);
         applyToggle(repeatButton, repeatBackground, c, true);
         applyToggle(profileButton, profileBackground, c, false);
@@ -1942,7 +1948,8 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
     }
 
     private void updateToggleColors() {
-        final PlayerColors c = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) ? PlayerSkin.transformColors(colors) : colors;
+        final int skinStyle = ExteraConfig.getPlayerSkinStyle();
+        final PlayerColors c = PlayerSkin.isSkinned(skinStyle) ? PlayerSkin.transformColors(colors, skinStyle) : colors;
         applyToggle(shuffleButton, shuffleBackground, c, true);
         applyToggle(repeatButton, repeatBackground, c, true);
         applyModeSegment(lyricsButton, lyricsBackground, c);
@@ -2264,9 +2271,10 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         final float coverLeft = lerp(layout.coverLeft, compactLeft, m);
         final float coverTop = lerp(layout.coverTop, layout.titleTop, m);
         final float coverSize = lerp(layout.coverSize, compactSize, m);
-        final boolean glassSkin = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle());
+        final int skinStyle = ExteraConfig.getPlayerSkinStyle();
+        final boolean glassSkin = PlayerSkin.isSkinned(skinStyle);
         final float coverRadius = glassSkin
-                ? lerp(dp(PlayerSkin.GLASS_COVER_RADIUS_DP), dp(PlayerSkin.GLASS_COMPACT_COVER_RADIUS_DP), m)
+                ? lerp(dp(PlayerSkin.coverRadiusDp(skinStyle)), dp(PlayerSkin.compactCoverRadiusDp(skinStyle)), m)
                 : lerp(dp(COVER_RADIUS_DP), dp(COMPACT_COVER_RADIUS_DP), m);
         coverView.setCoverRect(coverLeft, coverTop, coverSize, coverRadius, m);
         final float immersiveShift = getImmersiveShift();
@@ -2840,9 +2848,10 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             if (fullscreen) {
                 final float radius = getTopRadius();
                 backgroundRect.set(backgroundPaddingLeft, 0, getMeasuredWidth() - backgroundPaddingLeft, getMeasuredHeight() + radius);
-                if (PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle())) {
-                    // SamGram Glass skin: two-tone cover-tinted gradient background.
-                    backgroundPaint.setShader(PlayerSkin.gradientShader(colors, backgroundRect));
+                final int skinStyle = ExteraConfig.getPlayerSkinStyle();
+                if (PlayerSkin.isSkinned(skinStyle)) {
+                    // SamGram skin background: Glass two-tone gradient, LastWave flat dark tint.
+                    backgroundPaint.setShader(PlayerSkin.gradientShader(colors, backgroundRect, skinStyle));
                 } else {
                     backgroundPaint.setShader(null);
                     backgroundPaint.setColor(colors.background);

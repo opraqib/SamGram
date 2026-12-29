@@ -295,12 +295,13 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
         items.add(UItem.asHeader("Player skin"));
         items.add(UItem.asSlideView(ID_PLAYER_SKIN, new String[]{
                 "Off",
-                "Glass"
+                "Glass",
+                "LastWave"
         }, ExteraConfig.getPlayerSkinStyle(), index -> {
             ExteraConfig.setPlayerSkinStyle(index);
             delegate.onPlayerSkinChanged();
         }));
-        items.add(UItem.asShadow("Glass: dark two-tone player tinted by the cover colours, tighter cover card and a flatter seek bar. Off restores the stock look."));
+        items.add(UItem.asShadow("Glass: dark two-tone player tinted by the cover colours, tighter cover card and a flatter seek bar. LastWave: soft shapes, cover melts into a dark tint of itself, pastel accent and bold seek. Off restores the stock look."));
         items.add(UItem.asCheck(ID_RHYTHM_BACKGROUND, getString(R.string.PlayerRhythmBackground), getString(R.string.PlayerRhythmBackgroundInfo), true).setChecked(ExteraConfig.getPlayerRhythmBackground()));
         items.add(UItem.asCheck(ID_PARTICLES, getString(R.string.PlayerParticles), getString(R.string.PlayerParticlesInfo), true).setChecked(ExteraConfig.getPlayerParticles()));
         items.add(UItem.asCheck(ID_MOTION_COVERS, getString(R.string.PlayerMotionCovers), getString(R.string.PlayerMotionCoversEnabled), true).setChecked(ExteraConfig.getPlayerMotionCovers()));

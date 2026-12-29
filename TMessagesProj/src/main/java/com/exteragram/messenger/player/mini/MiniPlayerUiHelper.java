@@ -393,8 +393,9 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
     // SamGram Glass: compact cover radius matching the full player, never
     // above what the host capsule allows. Stock radius when off/voice.
     private int resolveSkinCoverRadiusDp() {
-        if (PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) && !voice) {
-            return Math.min(PlayerSkin.GLASS_COMPACT_COVER_RADIUS_DP, resolveCoverRadiusDp());
+        final int skinStyle = ExteraConfig.getPlayerSkinStyle();
+        if (PlayerSkin.isSkinned(skinStyle) && !voice) {
+            return Math.min(PlayerSkin.compactCoverRadiusDp(skinStyle), resolveCoverRadiusDp());
         }
         return resolveCoverRadiusDp();
     }
@@ -646,9 +647,10 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
         // Require the surface view: without it we cannot paint the dark
         // capsule, and white Glass text on a stock light surface would be
         // unreadable, so fall back to stock exactly.
-        glassSkin = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) && !voice && surfaceView != null;
+        final int skinStyle = ExteraConfig.getPlayerSkinStyle();
+        glassSkin = PlayerSkin.isSkinned(skinStyle) && !voice && surfaceView != null;
         if (glassSkin) {
-            final PlayerColors glass = PlayerSkin.miniColors(accentColor);
+            final PlayerColors glass = PlayerSkin.miniColors(accentColor, skinStyle);
             glassBackgroundColor = glass.background;
             accentColor = glass.accent;
             closeColor = glass.icon;
