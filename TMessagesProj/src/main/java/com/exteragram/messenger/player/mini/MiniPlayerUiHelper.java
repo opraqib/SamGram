@@ -31,6 +31,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -56,6 +57,7 @@ import com.exteragram.messenger.player.CoverColorExtractor;
 import com.exteragram.messenger.player.CoverColorsWait;
 import com.exteragram.messenger.player.PlayerColors;
 import com.exteragram.messenger.player.PlayerCovers;
+import com.exteragram.messenger.player.skins.PlayerSkin;
 import com.exteragram.messenger.player.ui.ExpressiveStateDrawable;
 import com.exteragram.messenger.utils.ui.material.ColorTones;
 import com.exteragram.messenger.utils.ui.material.Material3Tokens;
@@ -197,6 +199,10 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
     private int placeholderColor;
     private int ringTrackColor;
     private boolean darkSurface;
+    // SamGram: Player Skins mini-player Glass styling (credit Raqib / @op_raqib).
+    private boolean glassSkin;
+    private int glassBackgroundColor;
+    private GradientDrawable glassSurfaceDrawable;
     private NotificationCenter.ObserversGroup colorObservers;
 
     public static boolean isActive(MiniPlayerUiHelper helper) {
@@ -303,7 +309,7 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
         host.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(@NonNull View v) {
-                coverView.setCoverRadius(dp(resolveCoverRadiusDp()));
+                coverView.setCoverRadius(dp(resolveSkinCoverRadiusDp()));
                 observeColors(true);
                 if (active) {
                     updateColors();
@@ -382,6 +388,15 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
 
     private int resolveCoverRadiusDp() {
         return Math.max(0, Math.min(COVER_SIZE_DP / 2, Math.min(resolveCapsuleRadiusDp(), HEIGHT_DP / 2) - PADDING_DP));
+    }
+
+    // SamGram Glass: compact cover radius matching the full player, never
+    // above what the host capsule allows. Stock radius when off/voice.
+    private int resolveSkinCoverRadiusDp() {
+        if (PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) && !voice) {
+            return Math.min(PlayerSkin.GLASS_COMPACT_COVER_RADIUS_DP, resolveCoverRadiusDp());
+        }
+        return resolveCoverRadiusDp();
     }
 
     private void updateCoverRadius(float shrink) {
@@ -507,7 +522,7 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
             final String title = messageObject.getMusicTitle();
             titleView.setText(voice ? author : title, animate);
             subtitleView.setText(voice ? title : author, animate);
-            coverView.setCoverRadius(dp(resolveCoverRadiusDp()));
+            coverView.setCoverRadius(dp(resolveSkinCoverRadiusDp()));
             coverView.set(messageObject, voice, animate);
             updateColors();
             requestCoverColors();
@@ -625,6 +640,24 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
         darkSurface = !ColorTones.isLightSurface(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
         placeholderColor = ColorUtils.setAlphaComponent(accentColor, (int) (0xFF * (darkSurface ? 0.2f : 0.14f)));
         ringTrackColor = ColorUtils.setAlphaComponent(accentColor, (int) (0xFF * RING_TRACK_ALPHA));
+        // SamGram: Glass skin mini player — same palette transform as the
+        // full player, seeded by the cover accent (theme accent when cover
+        // colours are off/unavailable). Stock colours untouched when off.
+        // Require the surface view: without it we cannot paint the dark
+        // capsule, and white Glass text on a stock light surface would be
+        // unreadable, so fall back to stock exactly.
+        glassSkin = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) && !voice && surfaceView != null;
+        if (glassSkin) {
+            final PlayerColors glass = PlayerSkin.miniColors(accentColor);
+            glassBackgroundColor = glass.background;
+            accentColor = glass.accent;
+            closeColor = glass.icon;
+            titleColor = glass.text;
+            subtitleColor = glass.textSecondary;
+            darkSurface = true;
+            placeholderColor = ColorUtils.setAlphaComponent(accentColor, (int) (0xFF * 0.2f));
+            ringTrackColor = glass.track;
+        }
     }
 
     public void setOnColorsChanged(Runnable onColorsChanged) {
@@ -658,6 +691,7 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
             silentImage.setColorFilter(accentFilter);
         }
         coverView.setColors(accentColor, placeholderColor);
+        coverView.setCoverRadius(dp(resolveSkinCoverRadiusDp()));
         applySurfaceTint();
         host.invalidate();
         if (onColorsChanged != null) {
@@ -669,13 +703,14 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
         if (surfaceView == null) {
             return;
         }
-        final int target = coverTinted ? ColorUtils.setAlphaComponent(accentColor, (int) (0xFF * (darkSurface ? SURFACE_TINT_DARK : SURFACE_TINT_LIGHT))) : 0;
+        final int target = glassSkin ? glassBackgroundColor
+                : coverTinted ? ColorUtils.setAlphaComponent(accentColor, (int) (0xFF * (darkSurface ? SURFACE_TINT_DARK : SURFACE_TINT_LIGHT))) : 0;
         if (target == surfaceTarget && (surfaceAnimator != null || surfaceColor == target)) {
             return;
         }
         surfaceTarget = target;
         if (selectorView != null) {
-            selectorView.setBackground(coverTinted
+            selectorView.setBackground(glassSkin || coverTinted
                     ? Theme.createSelectorDrawable(ColorUtils.setAlphaComponent(accentColor, (int) (0xFF * SURFACE_RIPPLE_ALPHA)), Theme.RIPPLE_MASK_ALL)
                     : Theme.getSelectorDrawable(false));
         }
@@ -708,7 +743,18 @@ public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenter
     private void setSurfaceColor(int color) {
         surfaceColor = color;
         if (surfaceView != null) {
-            surfaceView.setBackgroundColor(color);
+            if (glassSkin) {
+                // Opaque dark cover-tinted capsule, radius matching the
+                // host capsule so corners line up with the stock surface.
+                if (glassSurfaceDrawable == null) {
+                    glassSurfaceDrawable = new GradientDrawable();
+                }
+                glassSurfaceDrawable.setColor(color);
+                glassSurfaceDrawable.setCornerRadius(dp(resolveCapsuleRadiusDp()));
+                surfaceView.setBackground(glassSurfaceDrawable);
+            } else {
+                surfaceView.setBackgroundColor(color);
+            }
         }
     }
 

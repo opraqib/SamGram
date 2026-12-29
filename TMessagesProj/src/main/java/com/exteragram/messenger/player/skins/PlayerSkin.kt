@@ -79,6 +79,23 @@ object PlayerSkin {
         return c
     }
 
+    /**
+     * Glass palette for the mini player, from its single cover/theme seed.
+     * Same transform as the full player; the mini background uses the
+     * gradient's lighter top tint so the small capsule reads as frosted
+     * dark glass rather than near-black.
+     */
+    @JvmStatic
+    fun miniColors(seed: Int): PlayerColors {
+        val base = PlayerColors()
+        base.accent = seed
+        base.glow[0] = seed
+        base.glow[2] = seed
+        val c = transformColors(base)
+        c.background = backgroundGradient(base)[0]
+        return c
+    }
+
     /** Cached vertical gradient shader for the sheet background. */
     @JvmStatic
     fun gradientShader(c: PlayerColors, rect: RectF): Shader {

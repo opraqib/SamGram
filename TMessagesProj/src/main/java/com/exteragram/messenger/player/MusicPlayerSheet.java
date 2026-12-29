@@ -1380,6 +1380,8 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
                 applyColors(colors);
                 applyTransitions();
                 updateCoverColors(true);
+                // SamGram: let the mini player restyle live on skin toggle.
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerColorsChanged);
             }
 
             @Override
