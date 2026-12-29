@@ -147,6 +147,16 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         LITE_HIDE_TODO,
         LITE_HIDE_WALLET,
         LITE_HIDE_ARTICLES_EDITOR,
+        LITE_HIDE_PREMIUM_ROW,
+        LITE_HIDE_STARS_ROW,
+        LITE_HIDE_WALLET_ROW,
+        LITE_HIDE_BUSINESS_ROW,
+        LITE_HIDE_SEND_GIFT_ROW,
+        LITE_HIDE_HELP_SECTION,
+        LITE_HIDE_ACTION_BAR_BOOST,
+        LITE_HIDE_ACTION_BAR_REPORT,
+        LITE_HIDE_ACTION_BAR_SHORTCUT,
+        LITE_HIDE_ACTION_BAR_CLEAR_HISTORY,
         // SamGram NoForwardLimit subset
         NO_FORWARD_LIMIT,
         SELECTION_SCROLL_SPEED,
@@ -453,6 +463,16 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.LITE_HIDE_TODO, "Hide to-do button in attach menu", liteHideTodoButton, linkAlias = "liteHideTodoButton"))
         items.add(uCheck(ChatsItem.LITE_HIDE_WALLET, "Hide wallet in attach menu", liteHideWalletAttach, linkAlias = "liteHideWalletAttach"))
         items.add(uCheck(ChatsItem.LITE_HIDE_ARTICLES_EDITOR, "Hide article editor in attach menu", liteHideArticlesEditor, linkAlias = "liteHideArticlesEditor"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PREMIUM_ROW, "Hide Telegram Premium row in settings", liteHidePremiumRow, linkAlias = "liteHidePremiumRow"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_STARS_ROW, "Hide My Stars row in settings", liteHideStarsRow, linkAlias = "liteHideStarsRow"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_WALLET_ROW, "Hide Wallet row in settings", liteHideWalletRow, linkAlias = "liteHideWalletRow"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_BUSINESS_ROW, "Hide Telegram Business row in settings", liteHideBusinessRow, linkAlias = "liteHideBusinessRow"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_SEND_GIFT_ROW, "Hide Send a Gift row in settings", liteHideSendGiftRow, linkAlias = "liteHideSendGiftRow"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_HELP_SECTION, "Hide Help section in settings", liteHideHelpSection, linkAlias = "liteHideHelpSection"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_ACTION_BAR_BOOST, "Hide Boost in chat menu", liteHideActionBarBoost, linkAlias = "liteHideActionBarBoost"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_ACTION_BAR_REPORT, "Hide Report in chat menu", liteHideActionBarReport, linkAlias = "liteHideActionBarReport"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_ACTION_BAR_SHORTCUT, "Hide Add to Home Screen in chat menu", liteHideActionBarShortcut, linkAlias = "liteHideActionBarShortcut"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_ACTION_BAR_CLEAR_HISTORY, "Hide Clear History in chat menu", liteHideActionBarClearHistory, linkAlias = "liteHideActionBarClearHistory"))
         items.add(UItem.asShadow("Remove paid and bloated UI elements. More LiteGram toggles are being ported."))
 
         // SamGram: NoForwardLimit subset (native port, credit @zwylair)
@@ -577,6 +597,16 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.LITE_HIDE_TODO -> toggleBooleanSettingAndRefresh(item) { liteHideTodoButton = it }
             ChatsItem.LITE_HIDE_WALLET -> toggleBooleanSettingAndRefresh(item) { liteHideWalletAttach = it }
             ChatsItem.LITE_HIDE_ARTICLES_EDITOR -> toggleBooleanSettingAndRefresh(item) { liteHideArticlesEditor = it }
+            ChatsItem.LITE_HIDE_PREMIUM_ROW -> toggleBooleanSettingAndRefresh(item) { liteHidePremiumRow = it }
+            ChatsItem.LITE_HIDE_STARS_ROW -> toggleBooleanSettingAndRefresh(item) { liteHideStarsRow = it }
+            ChatsItem.LITE_HIDE_WALLET_ROW -> toggleBooleanSettingAndRefresh(item) { liteHideWalletRow = it }
+            ChatsItem.LITE_HIDE_BUSINESS_ROW -> toggleBooleanSettingAndRefresh(item) { liteHideBusinessRow = it }
+            ChatsItem.LITE_HIDE_SEND_GIFT_ROW -> toggleBooleanSettingAndRefresh(item) { liteHideSendGiftRow = it }
+            ChatsItem.LITE_HIDE_HELP_SECTION -> toggleBooleanSettingAndRefresh(item) { liteHideHelpSection = it }
+            ChatsItem.LITE_HIDE_ACTION_BAR_BOOST -> toggleBooleanSettingAndRefresh(item) { liteHideActionBarBoost = it }
+            ChatsItem.LITE_HIDE_ACTION_BAR_REPORT -> toggleBooleanSettingAndRefresh(item) { liteHideActionBarReport = it }
+            ChatsItem.LITE_HIDE_ACTION_BAR_SHORTCUT -> toggleBooleanSettingAndRefresh(item) { liteHideActionBarShortcut = it }
+            ChatsItem.LITE_HIDE_ACTION_BAR_CLEAR_HISTORY -> toggleBooleanSettingAndRefresh(item) { liteHideActionBarClearHistory = it }
             ChatsItem.NO_FORWARD_LIMIT -> toggleBooleanSettingAndRefresh(item) { noForwardLimitEnabled = it }
             ChatsItem.SELECTION_SCROLL_SPEED -> {
                 val speeds: Array<CharSequence> = arrayOf("1.0x", "1.5x", "2.0x", "2.5x", "3.0x", "4.0x", "5.0x", "6.0x")

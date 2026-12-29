@@ -4866,7 +4866,7 @@ public class ChatActivity extends BaseFragment implements
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
             }
-            if (ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
+            if (!ExteraConfig.getLiteHideActionBarBoost() && ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
                 headerItem.lazilyAddSubItem(boost_group, R.drawable.boosts, getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.BoostingBoostChannelMenu : R.string.BoostingBoostGroupMenu));
             }
             translateItem = headerItem.lazilyAddSubItem(translate, R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage));
@@ -4877,7 +4877,7 @@ public class ChatActivity extends BaseFragment implements
             if (allowShowPinned && !ChatObject.isMonoForum(currentChat)) {
                 headerItem.lazilyAddSubItem(show_pinned, R.drawable.msg_pin, LocaleController.getString(R.string.PinnedMessage));
             }
-            if (currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
+            if (!ExteraConfig.getLiteHideActionBarReport() && currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
                 headerItem.lazilyAddSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportChat));
             }
             if (currentUser != null && currentUser.id != UserObject.VERIFY && currentUser.id != UserObject.REPLY_BOT) {
@@ -4892,7 +4892,7 @@ public class ChatActivity extends BaseFragment implements
             if (themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
             }
-            if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
+            if (!ExteraConfig.getLiteHideActionBarShortcut() && currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                 headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
             }
             if (currentUser != null && currentUser.self && chatMode == MODE_DEFAULT) {
@@ -4908,7 +4908,7 @@ public class ChatActivity extends BaseFragment implements
                     && !(currentUser != null && currentUser.self)) {
                 headerItem.lazilyAddSubItem(delete_own_messages, R.drawable.msg_delete, "Delete own messages");
             }
-            if (!isTopic && !ChatObject.isMonoForum(currentChat)) {
+            if (!ExteraConfig.getLiteHideActionBarClearHistory() && !isTopic && !ChatObject.isMonoForum(currentChat)) {
                 clearHistoryItem = headerItem.lazilyAddSubItem(clear_history, R.drawable.msg_clear,
                     LocaleController.getString(UserObject.isBotForum(currentUser) ? R.string.ClearAllHistory : R.string.ClearHistory));
             }
@@ -4931,7 +4931,7 @@ public class ChatActivity extends BaseFragment implements
                         headerItem.lazilyAddSubItem(bot_settings, R.drawable.msg_settings_old, LocaleController.getString(R.string.BotSettings));
                         addedSettings = true;
                         headerItem.lazilyAddSubItem(bot_help, R.drawable.msg_help, LocaleController.getString(R.string.BotHelp));
-                        if (!MessagesController.isSupportUser(currentUser)) {
+                        if (!ExteraConfig.getLiteHideActionBarReport() && !MessagesController.isSupportUser(currentUser)) {
                             trackRedHeaderItem(headerItem.lazilyAddSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportBot)), false).setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
                         }
                         trackRedHeaderItem(headerItem.lazilyAddSubItem(delete_chat, R.drawable.msg_block2, LocaleController.getString(R.string.DeleteAndBlock)), false).setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
