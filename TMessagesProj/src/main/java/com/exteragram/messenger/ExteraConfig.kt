@@ -265,6 +265,20 @@ var liteHideProfileSendMoney by BooleanPref(false)
 var liteHideProfileBusiness by BooleanPref(false)
 var liteHideProfileBackgroundEmoji by BooleanPref(false)
 var liteHideBotVerification by BooleanPref(false)
+// SamGram: LiteGram batch 4 (native port, credit @nonPlugins / @wepinek); all opt-in
+var liteHidePremiumStickersRecent by BooleanPref(false)
+var liteHidePremiumStickersSearch by BooleanPref(false)
+var liteHidePremiumStickersGrid by BooleanPref(false)
+var liteHidePremiumSearch by BooleanPref(false)
+var liteHidePremiumSuggestions by BooleanPref(false)
+var liteHideEmojiSearchCategories by BooleanPref(false)
+var liteHideChatSendMoney by BooleanPref(false)
+var liteHideProfileColorfulBackground by BooleanPref(false)
+var liteHideProfilePinnedGifts by BooleanPref(false)
+var liteHidePremiumBadge by BooleanPref(false)
+var liteHideCollectibleStatus by BooleanPref(false)
+var liteHideCommunitiesBadges by BooleanPref(false)
+var liteHideCommunitiesProfile by BooleanPref(false)
 // SamGram: NoForwardLimit subset (native port, credit @zwylair); selection cap + chunked
 // delete/forward + forward-all. Does NOT bypass noforwards/restricted content.
 // selectionScrollSpeed is stored x10 (10 = 1.0x, 60 = 6.0x).

@@ -1028,7 +1028,8 @@ public class EmojiView extends FrameLayout implements
             });
             box.addView(clear, LayoutHelper.createFrame(36, 36, Gravity.RIGHT | Gravity.TOP));
 
-            if (type != 1 || allowAnimatedEmoji && (UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || allowEmojisForNonPremium)) {
+            // SamGram: LiteGram hide emoji search categories (credit @nonPlugins / @wepinek)
+            if (!ExteraConfig.getLiteHideEmojiSearchCategories() && (type != 1 || allowAnimatedEmoji && (UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || allowEmojisForNonPremium))) {
                 categoriesListView = new StickerCategoriesListView(context, null, type == 0 ? StickerCategoriesListView.CategoriesType.STICKERS : StickerCategoriesListView.CategoriesType.DEFAULT, resourcesProvider) {
                     @Override
                     public void selectCategory(int categoryIndex) {
@@ -8881,6 +8882,11 @@ public class EmojiView extends FrameLayout implements
             final String lang_code = newLanguage == null || newLanguage.length == 0 ? "" : newLanguage[0];
             final String query = lastSearchEmojiString;
             if (query == null) {
+                return;
+            }
+            // SamGram: LiteGram hide premium emoji in search (credit @nonPlugins / @wepinek)
+            if (ExteraConfig.getLiteHidePremiumSearch()) {
+                finish.run();
                 return;
             }
 

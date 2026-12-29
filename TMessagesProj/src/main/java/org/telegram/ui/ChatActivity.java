@@ -50218,7 +50218,8 @@ public class ChatActivity extends BaseFragment implements
             }
         }
 
-        if (getMessagesController().config.walletAvailable.get() &&
+        // SamGram: LiteGram hide Send Money in chat menu (credit @nonPlugins / @wepinek)
+        if (!ExteraConfig.getLiteHideChatSendMoney() && getMessagesController().config.walletAvailable.get() &&
                 selectedObject.messageOwner.action instanceof TLRPC.TL_messageActionGramTransfer
                 && selectedObject.getDialogId() > 0
                 && getMessagesController().getUser(selectedObject.getDialogId()) != null) {

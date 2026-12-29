@@ -926,9 +926,13 @@ public class MediaDataController extends BaseController {
     public ArrayList<TLRPC.Document> getRecentStickers(int type, boolean firstEmpty) {
         ArrayList<TLRPC.Document> arrayList = recentStickers[type];
         if (type == TYPE_PREMIUM_STICKERS) {
-            return new ArrayList<>(recentStickers[type]);
+            // SamGram: LiteGram hide premium stickers in recents (credit @nonPlugins / @wepinek)
+            return ExteraConfig.getLiteHidePremiumStickersRecent() ? new ArrayList<>() : new ArrayList<>(recentStickers[type]);
         }
         ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), ExteraConfig.getUnlimitedRecentStickers() ? Integer.MAX_VALUE : 20)));
+        if (ExteraConfig.getLiteHidePremiumStickersRecent()) {
+            result.removeIf(document -> document != null && MessageObject.isPremiumSticker(document));
+        }
         if (firstEmpty && !result.isEmpty() && !StickersAlert.DISABLE_STICKER_EDITOR) {
             result.add(0, new TLRPC.TL_documentEmpty());
         }
@@ -2445,6 +2449,13 @@ public class MediaDataController extends BaseController {
 
                     for (int a = 0; a < res.size(); a++) {
                         TLRPC.StickerSetCovered stickerSet = res.get(a);
+                        // SamGram: LiteGram hide premium sticker packs in picker (credit @nonPlugins / @wepinek)
+                        if (!emoji && ExteraConfig.getLiteHidePremiumStickersGrid()) {
+                            TLRPC.Document cover = stickerSet.cover != null ? stickerSet.cover : (!stickerSet.covers.isEmpty() ? stickerSet.covers.get(0) : null);
+                            if (cover != null && MessageObject.isPremiumSticker(cover)) {
+                                continue;
+                            }
+                        }
                         stickerSetsNew.add(stickerSet);
                         stickerSetsByIdNew.put(stickerSet.set.id, stickerSet);
                     }
@@ -10474,6 +10485,16 @@ public class MediaDataController extends BaseController {
 
     private final HashMap<SearchStickersKey, Integer> loadingSearchStickersKeys = new HashMap<>();
     private final android.util.LruCache<SearchStickersKey, SearchStickersResult> searchStickerResults = new android.util.LruCache<>(25);
+    // SamGram: LiteGram hide premium stickers in search (credit @nonPlugins / @wepinek)
+    private ArrayList<TLRPC.Document> filterPremiumStickersForLiteGram(boolean emojis, ArrayList<TLRPC.Document> documents) {
+        if (emojis || documents == null || !ExteraConfig.getLiteHidePremiumStickersSearch()) {
+            return documents;
+        }
+        ArrayList<TLRPC.Document> filtered = new ArrayList<>(documents);
+        filtered.removeIf(document -> document != null && MessageObject.isPremiumSticker(document));
+        return filtered;
+    }
+
     public SearchStickersKey searchStickers(boolean emojis, String lang_code, String q, Utilities.Callback<ArrayList<TLRPC.Document>> whenDone) {
         return searchStickers(emojis, lang_code, q, whenDone, false);
     }
@@ -10507,12 +10528,12 @@ public class MediaDataController extends BaseController {
                         finalResult.apply((TLRPC.TL_messages_foundStickers) res);
                     }
                     searchStickerResults.put(key, finalResult);
-                    whenDone.run(finalResult.documents);
+                    whenDone.run(filterPremiumStickersForLiteGram(key.emojis, finalResult.documents));
                 });
                 loadingSearchStickersKeys.put(key, reqId);
             }, false);
         } else if (cached != null) {
-            whenDone.run(cached.documents);
+            whenDone.run(filterPremiumStickersForLiteGram(key.emojis, cached.documents));
         } else {
             whenDone.run(new ArrayList<>());
         }
@@ -10542,6 +10563,13 @@ public class MediaDataController extends BaseController {
             if (res instanceof TLRPC.TL_messages_foundStickerSets) {
                 final TLRPC.TL_messages_foundStickerSets foundStickerSets = (TLRPC.TL_messages_foundStickerSets) res;
                 final ArrayList<TLRPC.StickerSetCovered> stickerSetsCovereds = foundStickerSets.sets;
+                // SamGram: LiteGram hide premium stickers in search (credit @nonPlugins / @wepinek)
+                if (!emojis && ExteraConfig.getLiteHidePremiumStickersSearch()) {
+                    stickerSetsCovereds.removeIf(set -> {
+                        TLRPC.Document cover = set.cover != null ? set.cover : (!set.covers.isEmpty() ? set.covers.get(0) : null);
+                        return cover != null && MessageObject.isPremiumSticker(cover);
+                    });
+                }
                 final long hash = foundStickerSets.hash;
 
                 callback.run(stickerSetsCovereds);

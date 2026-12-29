@@ -168,6 +168,19 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         LITE_HIDE_PROFILE_BUSINESS,
         LITE_HIDE_PROFILE_BG_EMOJI,
         LITE_HIDE_BOT_VERIFICATION,
+        LITE_HIDE_PREMIUM_STICKERS_RECENT,
+        LITE_HIDE_PREMIUM_STICKERS_SEARCH,
+        LITE_HIDE_PREMIUM_STICKERS_GRID,
+        LITE_HIDE_PREMIUM_SEARCH,
+        LITE_HIDE_PREMIUM_SUGGESTIONS,
+        LITE_HIDE_EMOJI_SEARCH_CATEGORIES,
+        LITE_HIDE_CHAT_SEND_MONEY,
+        LITE_HIDE_PROFILE_COLORFUL_BG,
+        LITE_HIDE_PROFILE_PINNED_GIFTS,
+        LITE_HIDE_PREMIUM_BADGE,
+        LITE_HIDE_COLLECTIBLE_STATUS,
+        LITE_HIDE_COMMUNITIES_BADGES,
+        LITE_HIDE_COMMUNITIES_PROFILE,
         // SamGram NoForwardLimit subset
         NO_FORWARD_LIMIT,
         SELECTION_SCROLL_SPEED,
@@ -495,6 +508,19 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_BUSINESS, "Hide business info in profile", liteHideProfileBusiness, linkAlias = "liteHideProfileBusiness"))
         items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_BG_EMOJI, "Hide profile background emoji", liteHideProfileBackgroundEmoji, linkAlias = "liteHideProfileBackgroundEmoji"))
         items.add(uCheck(ChatsItem.LITE_HIDE_BOT_VERIFICATION, "Hide bot verification badge", liteHideBotVerification, linkAlias = "liteHideBotVerification"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PREMIUM_STICKERS_RECENT, "Hide premium stickers in recents", liteHidePremiumStickersRecent, linkAlias = "liteHidePremiumStickersRecent"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PREMIUM_STICKERS_SEARCH, "Hide premium stickers in search", liteHidePremiumStickersSearch, linkAlias = "liteHidePremiumStickersSearch"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PREMIUM_STICKERS_GRID, "Hide premium sticker packs in picker", liteHidePremiumStickersGrid, linkAlias = "liteHidePremiumStickersGrid"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PREMIUM_SEARCH, "Hide premium emoji in search", liteHidePremiumSearch, linkAlias = "liteHidePremiumSearch"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PREMIUM_SUGGESTIONS, "Hide premium emoji suggestions", liteHidePremiumSuggestions, linkAlias = "liteHidePremiumSuggestions"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_EMOJI_SEARCH_CATEGORIES, "Hide emoji search categories", liteHideEmojiSearchCategories, linkAlias = "liteHideEmojiSearchCategories"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_CHAT_SEND_MONEY, "Hide Send Money in chat menu", liteHideChatSendMoney, linkAlias = "liteHideChatSendMoney"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_COLORFUL_BG, "Hide colorful profile background", liteHideProfileColorfulBackground, linkAlias = "liteHideProfileColorfulBackground"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_PINNED_GIFTS, "Hide gifts around profile avatar", liteHideProfilePinnedGifts, linkAlias = "liteHideProfilePinnedGifts"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PREMIUM_BADGE, "Hide Premium badge in profile", liteHidePremiumBadge, linkAlias = "liteHidePremiumBadge"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_COLLECTIBLE_STATUS, "Hide collectible status in profile", liteHideCollectibleStatus, linkAlias = "liteHideCollectibleStatus"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_COMMUNITIES_BADGES, "Hide community badge in profile", liteHideCommunitiesBadges, linkAlias = "liteHideCommunitiesBadges"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_COMMUNITIES_PROFILE, "Hide linked community in profile", liteHideCommunitiesProfile, linkAlias = "liteHideCommunitiesProfile"))
         items.add(UItem.asShadow("Remove paid and bloated UI elements. More LiteGram toggles are being ported."))
 
         // SamGram: NoForwardLimit subset (native port, credit @zwylair)
@@ -640,6 +666,19 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.LITE_HIDE_PROFILE_BUSINESS -> toggleBooleanSettingAndRefresh(item) { liteHideProfileBusiness = it }
             ChatsItem.LITE_HIDE_PROFILE_BG_EMOJI -> toggleBooleanSettingAndRefresh(item) { liteHideProfileBackgroundEmoji = it }
             ChatsItem.LITE_HIDE_BOT_VERIFICATION -> toggleBooleanSettingAndRefresh(item) { liteHideBotVerification = it }
+            ChatsItem.LITE_HIDE_PREMIUM_STICKERS_RECENT -> toggleBooleanSettingAndRefresh(item) { liteHidePremiumStickersRecent = it }
+            ChatsItem.LITE_HIDE_PREMIUM_STICKERS_SEARCH -> toggleBooleanSettingAndRefresh(item) { liteHidePremiumStickersSearch = it }
+            ChatsItem.LITE_HIDE_PREMIUM_STICKERS_GRID -> toggleBooleanSettingAndRefresh(item) { liteHidePremiumStickersGrid = it }
+            ChatsItem.LITE_HIDE_PREMIUM_SEARCH -> toggleBooleanSettingAndRefresh(item) { liteHidePremiumSearch = it }
+            ChatsItem.LITE_HIDE_PREMIUM_SUGGESTIONS -> toggleBooleanSettingAndRefresh(item) { liteHidePremiumSuggestions = it }
+            ChatsItem.LITE_HIDE_EMOJI_SEARCH_CATEGORIES -> toggleBooleanSettingAndRefresh(item) { liteHideEmojiSearchCategories = it }
+            ChatsItem.LITE_HIDE_CHAT_SEND_MONEY -> toggleBooleanSettingAndRefresh(item) { liteHideChatSendMoney = it }
+            ChatsItem.LITE_HIDE_PROFILE_COLORFUL_BG -> toggleBooleanSettingAndRefresh(item) { liteHideProfileColorfulBackground = it }
+            ChatsItem.LITE_HIDE_PROFILE_PINNED_GIFTS -> toggleBooleanSettingAndRefresh(item) { liteHideProfilePinnedGifts = it }
+            ChatsItem.LITE_HIDE_PREMIUM_BADGE -> toggleBooleanSettingAndRefresh(item) { liteHidePremiumBadge = it }
+            ChatsItem.LITE_HIDE_COLLECTIBLE_STATUS -> toggleBooleanSettingAndRefresh(item) { liteHideCollectibleStatus = it }
+            ChatsItem.LITE_HIDE_COMMUNITIES_BADGES -> toggleBooleanSettingAndRefresh(item) { liteHideCommunitiesBadges = it }
+            ChatsItem.LITE_HIDE_COMMUNITIES_PROFILE -> toggleBooleanSettingAndRefresh(item) { liteHideCommunitiesProfile = it }
             ChatsItem.NO_FORWARD_LIMIT -> toggleBooleanSettingAndRefresh(item) { noForwardLimitEnabled = it }
             ChatsItem.SELECTION_SCROLL_SPEED -> {
                 val speeds: Array<CharSequence> = arrayOf("1.0x", "1.5x", "2.0x", "2.5x", "3.0x", "4.0x", "5.0x", "6.0x")

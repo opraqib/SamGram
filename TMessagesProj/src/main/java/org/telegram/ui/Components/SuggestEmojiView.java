@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.api.dto.BadgeDTO;
 import com.exteragram.messenger.badges.BadgesController;
 import com.exteragram.messenger.utils.system.VibratorUtils;
@@ -598,6 +599,10 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
                     lastQueryType = 1;
                     lastQuery = query;
                     if (param != null) {
+                        // SamGram: LiteGram hide premium emoji suggestions (credit @nonPlugins / @wepinek)
+                        if (ExteraConfig.getLiteHidePremiumSuggestions()) {
+                            param.removeIf(r -> r.emoji != null && r.emoji.startsWith("animated_"));
+                        }
                         for (MediaDataController.KeywordResult r : param) {
                             if (!addedToResult.contains(r.emoji)) {
                                 addedToResult.add(r.emoji);
@@ -627,7 +632,7 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
                         clear = true;
                         forceClose();
                     }
-                }, SharedConfig.suggestAnimatedEmoji && UserConfig.getInstance(currentAccount).isPremium());
+                }, SharedConfig.suggestAnimatedEmoji && UserConfig.getInstance(currentAccount).isPremium() && !ExteraConfig.getLiteHidePremiumSuggestions());
 //            };
 //            Runnable serverSearch = () -> {
 //                if (ConnectionsManager.getInstance(currentAccount).getConnectionState() != ConnectionsManager.ConnectionStateConnected) {
@@ -685,6 +690,10 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
                     lastQuery = emoji;
                     lastQueryType = 2;
                     standard.remove(standard.size() - 1);
+                    // SamGram: LiteGram hide premium emoji suggestions (credit @nonPlugins / @wepinek)
+                    if (ExteraConfig.getLiteHidePremiumSuggestions()) {
+                        standard.removeIf(r -> r.emoji != null && r.emoji.startsWith("animated_"));
+                    }
                     if (!standard.isEmpty()) {
                         clear = false;
                         forceClose = false;

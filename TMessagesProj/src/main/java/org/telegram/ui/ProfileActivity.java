@@ -1346,6 +1346,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         public void setBackgroundColorId(MessagesController.PeerColor peerColor, boolean animated) {
+            // SamGram: LiteGram hide colorful profile background (credit @nonPlugins / @wepinek)
+            if (ExteraConfig.getLiteHideProfileColorfulBackground()) {
+                peerColor = null;
+            }
             if (peerColor != null) {
                 hasColorById = true;
                 color1 = peerColor.getBgColor1(Theme.isCurrentThemeDark());
@@ -6047,6 +6051,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         avatarContainer2.addView(storyView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         giftsView = new ProfileGiftsView(context, currentAccount, getDialogId(), avatarContainer, avatarImage, resourcesProvider);
+        // SamGram: LiteGram hide gifts around profile avatar (credit @nonPlugins / @wepinek)
+        giftsView.setVisibility(ExteraConfig.getLiteHideProfilePinnedGifts() ? View.GONE : View.VISIBLE);
         avatarContainer2.addView(giftsView, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         updateProfileData(true);
 
@@ -7384,7 +7390,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 getMessagesController().updateEmojiStatus(currentChat == null ? 0 : -currentChat.id, emojiStatus, gift);
                 if (emojiStatusDrawable != null) {
                     if (documentId == null && currentChat == null) {
-                        emojiStatusDrawable.set(getPremiumCrossfadeDrawable(), true);
+                        emojiStatusDrawable.set(ExteraConfig.getLiteHidePremiumBadge() ? null : getPremiumCrossfadeDrawable(), true);
                     } else if (documentId != null) {
                         emojiStatusDrawable.set(documentId, true);
                     } else {
@@ -10223,6 +10229,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
 
         boolean visible = false;
+        // SamGram: LiteGram hide community badge in profile (credit @nonPlugins / @wepinek)
+        if (ExteraConfig.getLiteHideCommunitiesBadges()) {
+            communityItem.setTag(null);
+            communityItem.setVisibility(View.GONE);
+            return;
+        }
         if (previousTransitionFragment instanceof ChatActivity) {
             final TLRPC.Chat chat = ((ChatActivity) previousTransitionFragment).getCurrentChat();
             visible = chat != null && chat.linked_community_id != 0;
@@ -11647,7 +11659,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 infoEndRow = rowCount - 1;
                 infoSectionRow = rowCount++;
 
-                if (user != null && user.linked_community_id != 0) {
+                if (!ExteraConfig.getLiteHideCommunitiesProfile() && user != null && user.linked_community_id != 0) {
                     linkedCommunityRow = rowCount++;
                     linkedCommunityDividerRow = rowCount++;
                 }
@@ -11804,7 +11816,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 infoSectionRow = rowCount++;
             }
 
-            if (currentChat != null && currentChat.linked_community_id != 0) {
+            if (!ExteraConfig.getLiteHideCommunitiesProfile() && currentChat != null && currentChat.linked_community_id != 0) {
                 linkedCommunityRow = rowCount++;
                 linkedCommunityDividerRow = rowCount++;
             }
@@ -12081,13 +12093,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             animated = false;
         }
         emojiStatusGiftId = null;
+        // SamGram: LiteGram hide collectible status / Premium badge (credit @nonPlugins / @wepinek)
+        if (emojiStatus instanceof TLRPC.TL_emojiStatusCollectible && ExteraConfig.getLiteHideCollectibleStatus()) {
+            emojiStatus = null;
+        }
         if (emojiStatus instanceof TLRPC.TL_emojiStatus) {
             final TLRPC.TL_emojiStatus status = (TLRPC.TL_emojiStatus) emojiStatus;
             if ((status.flags & 1) == 0 || status.until > (int) (System.currentTimeMillis() / 1000)) {
                 emojiStatusDrawable.set(status.document_id, animated);
                 emojiStatusDrawable.setParticles(false, animated);
             } else {
-                emojiStatusDrawable.set(getPremiumCrossfadeDrawable(), animated);
+                emojiStatusDrawable.set(ExteraConfig.getLiteHidePremiumBadge() ? null : getPremiumCrossfadeDrawable(), animated);
                 emojiStatusDrawable.setParticles(false, animated);
             }
         } else if (emojiStatus instanceof TLRPC.TL_emojiStatusCollectible) {
@@ -12097,11 +12113,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 emojiStatusDrawable.set(status.document_id, animated);
                 emojiStatusDrawable.setParticles(true, animated);
             } else {
-                emojiStatusDrawable.set(getPremiumCrossfadeDrawable(), animated);
+                emojiStatusDrawable.set(ExteraConfig.getLiteHidePremiumBadge() ? null : getPremiumCrossfadeDrawable(), animated);
                 emojiStatusDrawable.setParticles(false, animated);
             }
         } else {
-            emojiStatusDrawable.set(getPremiumCrossfadeDrawable(), animated);
+            emojiStatusDrawable.set(ExteraConfig.getLiteHidePremiumBadge() ? null : getPremiumCrossfadeDrawable(), animated);
             emojiStatusDrawable.setParticles(false, animated);
         }
         updateEmojiStatusDrawableColor();
