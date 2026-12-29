@@ -30,6 +30,7 @@ import com.exteragram.messenger.preferences.chats.components.DoubleTapCell
 import com.exteragram.messenger.preferences.chats.components.MessagesPreviewCell
 import com.exteragram.messenger.preferences.chats.components.SliderPreviewCell
 import com.exteragram.messenger.preferences.chats.components.StickerShapeCell
+import com.exteragram.messenger.samgram.MessageHistoryActivity
 import com.exteragram.messenger.speech.VoiceRecognitionController
 import com.exteragram.messenger.speech.ui.RecognitionModelDialogs
 import com.exteragram.messenger.translator.TranslatorUtils
@@ -202,7 +203,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         // SamGram Message History (appended at end: item ids are ordinal-based)
         MESSAGE_HISTORY_ENABLED,
         MESSAGE_HISTORY_DELETED,
-        MESSAGE_HISTORY_EDITED;
+        MESSAGE_HISTORY_EDITED,
+        MESSAGE_HISTORY_VIEW;
 
         val id: Int = ordinal + 1
     }
@@ -571,7 +573,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.MESSAGE_HISTORY_ENABLED, "Save deleted and edited messages", messageHistoryEnabled, linkAlias = "messageHistoryEnabled"))
         items.add(uCheck(ChatsItem.MESSAGE_HISTORY_DELETED, "Save deleted messages", messageHistoryDeleted, linkAlias = "messageHistoryDeleted"))
         items.add(uCheck(ChatsItem.MESSAGE_HISTORY_EDITED, "Save edited messages (original text)", messageHistoryEdited, linkAlias = "messageHistoryEdited"))
-        items.add(UItem.asShadow("Keeps a local copy of messages other people delete or edit, on this device only. Nothing is uploaded. Only messages already loaded on this device can be saved, and media files are not copied. History viewer is coming in a later update."))
+        items.add(uButton(ChatsItem.MESSAGE_HISTORY_VIEW, "View message history"))
+        items.add(UItem.asShadow("Keeps a local copy of messages other people delete or edit, on this device only. Nothing is uploaded. Only messages already loaded on this device can be saved, and media files are not copied."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -737,6 +740,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.MESSAGE_HISTORY_ENABLED -> toggleBooleanSettingAndRefresh(item) { messageHistoryEnabled = it }
             ChatsItem.MESSAGE_HISTORY_DELETED -> toggleBooleanSettingAndRefresh(item) { messageHistoryDeleted = it }
             ChatsItem.MESSAGE_HISTORY_EDITED -> toggleBooleanSettingAndRefresh(item) { messageHistoryEdited = it }
+            ChatsItem.MESSAGE_HISTORY_VIEW -> presentFragment(MessageHistoryActivity())
             else -> {}
         }
     }
