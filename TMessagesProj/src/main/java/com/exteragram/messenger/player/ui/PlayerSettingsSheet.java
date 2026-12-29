@@ -83,6 +83,9 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
 
         default void onLyricsSubtitleChanged() {
         }
+
+        default void onPlayerSkinChanged() {
+        }
     }
 
     private static final int ID_COVER_COLORS = 1;
@@ -99,6 +102,7 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
     private static final int ID_LYRICS_PROVIDER = 100;
     private static final int ID_YANDEX_CANVAS = 13;
     private static final int ID_YANDEX_LOGOUT = 14;
+    private static final int ID_PLAYER_SKIN = 15;
     private static final long EXPAND_DURATION_MS = 350;
     private static final long COLORS_DURATION_MS = 350;
 
@@ -287,6 +291,16 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
             items.add(UItem.asRoundCheckbox(ID_COVER_COLORS_FULL, getString(R.string.PlayerCoverColorsFull)).setChecked(full).pad());
             items.add(UItem.asRoundCheckbox(ID_COVER_COLORS_MINI, getString(R.string.PlayerCoverColorsMini)).setChecked(mini).pad());
         }
+        // SamGram: Player Skins first slice (native port, credit Raqib / @op_raqib)
+        items.add(UItem.asHeader("Player skin"));
+        items.add(UItem.asSlideView(ID_PLAYER_SKIN, new String[]{
+                "Off",
+                "Glass"
+        }, ExteraConfig.getPlayerSkinStyle(), index -> {
+            ExteraConfig.setPlayerSkinStyle(index);
+            delegate.onPlayerSkinChanged();
+        }));
+        items.add(UItem.asShadow("Glass: dark two-tone player tinted by the cover colours, tighter cover card and a flatter seek bar. Off restores the stock look."));
         items.add(UItem.asCheck(ID_RHYTHM_BACKGROUND, getString(R.string.PlayerRhythmBackground), getString(R.string.PlayerRhythmBackgroundInfo), true).setChecked(ExteraConfig.getPlayerRhythmBackground()));
         items.add(UItem.asCheck(ID_PARTICLES, getString(R.string.PlayerParticles), getString(R.string.PlayerParticlesInfo), true).setChecked(ExteraConfig.getPlayerParticles()));
         items.add(UItem.asCheck(ID_MOTION_COVERS, getString(R.string.PlayerMotionCovers), getString(R.string.PlayerMotionCoversEnabled), true).setChecked(ExteraConfig.getPlayerMotionCovers()));

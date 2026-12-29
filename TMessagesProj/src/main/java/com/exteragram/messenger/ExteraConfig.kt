@@ -352,6 +352,8 @@ var playerRhythmBackground by BooleanPref(true)
 var playerParticles by BooleanPref(false)
 var playerSpeedPitch by BooleanPref(false)
 var playerMode by IntegerPref(0)
+// SamGram: Player Skins (native port, credit Raqib / @op_raqib); 0=off (stock), 1=Glass
+var playerSkinStyle by IntegerPref(0)
 
 var tabletMode by IntegerPref(0)
 var tabletLeftFraction by FloatPref(0.35f)

@@ -62,6 +62,7 @@ import com.exteragram.messenger.player.motion.ArtworkRepository;
 import com.exteragram.messenger.player.motion.MotionCoverRepository;
 import com.exteragram.messenger.player.motion.CanvasRepository;
 import com.exteragram.messenger.player.rhythm.RhythmTap;
+import com.exteragram.messenger.player.skins.PlayerSkin;
 import com.exteragram.messenger.player.ui.ExpressiveStateDrawable;
 import com.exteragram.messenger.player.ui.LyricsView;
 import com.exteragram.messenger.player.ui.PlayerControlsView;
@@ -212,6 +213,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
     private ValueAnimator colorAnimator;
     private boolean speedMenuShown;
     private PlayerSettingsSheet settingsSheet;
+    private int lastSkinStyle = -1;
     private final CoverColorsWait coverColorsWait = new CoverColorsWait(ExteraConfig::getPlayerCoverColors, () -> updateCoverColors(true));
     private final RhythmBackground rhythmBackground = new RhythmBackground();
     private final CanvasBackground canvasBackground;
@@ -1374,6 +1376,13 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             }
 
             @Override
+            public void onPlayerSkinChanged() {
+                applyColors(colors);
+                applyTransitions();
+                updateCoverColors(true);
+            }
+
+            @Override
             public void onLyricsSubtitleChanged() {
                 if (lyricsView.getState() == LyricsView.STATE_READY && lyricsView.getLyrics() != null) {
                     showLyrics(lyricsView.getLyrics());
@@ -1832,7 +1841,16 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         colorAnimator.start();
     }
 
-    private void applyColors(PlayerColors c) {
+    private void applyColors(PlayerColors base) {
+        // SamGram: Player Skins (native port, credit Raqib / @op_raqib).
+        // A skin transforms the animated palette; stock look when off.
+        final int skinStyle = ExteraConfig.getPlayerSkinStyle();
+        final boolean glassSkin = PlayerSkin.isGlass(skinStyle);
+        final PlayerColors c = glassSkin ? PlayerSkin.transformColors(base) : base;
+        if (skinStyle != lastSkinStyle) {
+            lastSkinStyle = skinStyle;
+            applySkinChrome(glassSkin);
+        }
         setBackgroundColor(c.background);
         updateNavigationBar(c);
         collapseButton.setColorFilter(new PorterDuffColorFilter(c.icon, PorterDuff.Mode.SRC_IN));
@@ -1849,7 +1867,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             }
             if (artist != null) {
                 artist.setTextColor(c.textSecondary);
-                artist.setBackground(Theme.createRadSelectorDrawable(ColorUtils.setAlphaComponent(c.text, 0x14), ARTIST_RADIUS_DP, ARTIST_RADIUS_DP));
+                artist.setBackground(Theme.createRadSelectorDrawable(ColorUtils.setAlphaComponent(c.text, glassSkin ? 0x2E : 0x14), glassSkin ? 12 : ARTIST_RADIUS_DP, glassSkin ? 12 : ARTIST_RADIUS_DP));
             }
         }
         coverView.setColors(c.tonal, c.onTonal);
@@ -1867,6 +1885,31 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         }
         updateToggleColors();
         updateStatusBar();
+        playerLayout.invalidate();
+    }
+
+    /**
+     * SamGram Player Skins: one-time chrome changes when the skin toggles.
+     * Glass = larger title/artist, flatter pastel seek bar; off = stock.
+     */
+    private void applySkinChrome(boolean glassSkin) {
+        for (int i = 0; i < 2; i++) {
+            final TextView title = i == 0 ? titleView.getTextView() : titleView.getNextTextView();
+            final TextView artist = i == 0 ? artistView.getTextView() : artistView.getNextTextView();
+            if (title != null) {
+                title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, glassSkin ? 22 : 20);
+                title.setLetterSpacing(glassSkin ? -0.01f : 0f);
+            }
+            if (artist != null) {
+                artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, glassSkin ? 16 : 15);
+            }
+        }
+        if (glassSkin) {
+            // Flat seek: thicker line, barely-there wave, pill handle.
+            seekBar.setWaveStyle(5f, 0.6f, 40f, 12f, 6f, 10f);
+        } else {
+            seekBar.setWaveStyle(4f, 3f, 40f, 24f, 4f, 18f);
+        }
         playerLayout.invalidate();
     }
 
@@ -1889,14 +1932,15 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
     }
 
     private void onToggleProgress() {
-        applyToggle(shuffleButton, shuffleBackground, colors, true);
-        applyToggle(repeatButton, repeatBackground, colors, true);
-        applyToggle(profileButton, profileBackground, colors, false);
-        applySpeedColors(colors);
+        final PlayerColors c = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) ? PlayerSkin.transformColors(colors) : colors;
+        applyToggle(shuffleButton, shuffleBackground, c, true);
+        applyToggle(repeatButton, repeatBackground, c, true);
+        applyToggle(profileButton, profileBackground, c, false);
+        applySpeedColors(c);
     }
 
     private void updateToggleColors() {
-        final PlayerColors c = colors;
+        final PlayerColors c = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle()) ? PlayerSkin.transformColors(colors) : colors;
         applyToggle(shuffleButton, shuffleBackground, c, true);
         applyToggle(repeatButton, repeatBackground, c, true);
         applyModeSegment(lyricsButton, lyricsBackground, c);
@@ -2218,7 +2262,10 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         final float coverLeft = lerp(layout.coverLeft, compactLeft, m);
         final float coverTop = lerp(layout.coverTop, layout.titleTop, m);
         final float coverSize = lerp(layout.coverSize, compactSize, m);
-        final float coverRadius = lerp(dp(COVER_RADIUS_DP), dp(COMPACT_COVER_RADIUS_DP), m);
+        final boolean glassSkin = PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle());
+        final float coverRadius = glassSkin
+                ? lerp(dp(PlayerSkin.GLASS_COVER_RADIUS_DP), dp(PlayerSkin.GLASS_COMPACT_COVER_RADIUS_DP), m)
+                : lerp(dp(COVER_RADIUS_DP), dp(COMPACT_COVER_RADIUS_DP), m);
         coverView.setCoverRect(coverLeft, coverTop, coverSize, coverRadius, m);
         final float immersiveShift = getImmersiveShift();
         canvasBackground.setScrimShift(immersiveShift);
@@ -2790,8 +2837,14 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         protected void onDraw(@NonNull Canvas canvas) {
             if (fullscreen) {
                 final float radius = getTopRadius();
-                backgroundPaint.setColor(colors.background);
                 backgroundRect.set(backgroundPaddingLeft, 0, getMeasuredWidth() - backgroundPaddingLeft, getMeasuredHeight() + radius);
+                if (PlayerSkin.isGlass(ExteraConfig.getPlayerSkinStyle())) {
+                    // SamGram Glass skin: two-tone cover-tinted gradient background.
+                    backgroundPaint.setShader(PlayerSkin.gradientShader(colors, backgroundRect));
+                } else {
+                    backgroundPaint.setShader(null);
+                    backgroundPaint.setColor(colors.background);
+                }
                 canvas.drawRoundRect(backgroundRect, radius, radius, backgroundPaint);
                 final float coverMode = 1f - Utilities.clamp01(modeProgress);
                 final float canvasAlpha = Utilities.clamp01(canvasProgress) * coverMode;
