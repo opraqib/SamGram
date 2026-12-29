@@ -12,8 +12,9 @@
 -->
 
 <resources>
-    <string name="exteraAppName" translatable="false">exteraGram</string>
-    <string name="Preferences">exteraGram Preferences</string>
+    <string name="exteraAppName" translatable="false">SamGram</string>
+    <string name="samgramAbout" translatable="false">SamGram is based on exteraGram (https://github.com/exteraSquad/exteraGram), licensed under GPL-3.0 with additional terms. Native features ported from plugins by @Nedomyzekant, Raqib, @bleizix, @ka1Plugins, @lunaref, @nonPlugins, @wepinek, @zwylair, @idkwhatlhavetodotobewithyou, @meeownnews, @itsRin and @rPlugin. Ghost mode and message history inspired by AyuGram.</string>
+    <string name="Preferences">SamGram Preferences</string>
 
     <!-- Main Menu -->
     <string name="Links">Links</string>
@@ -45,7 +46,7 @@
     <string name="WeatherPill">Weather</string>
     <string name="WeatherSettingsInfo">Choose how to determine the location for the weather display in search.</string>
     <string name="WeatherLocation">Location Detection</string>
-    <string name="WeatherLocationPermissionNo">exteraGram needs access to your location to display the current weather.</string>
+    <string name="WeatherLocationPermissionNo">SamGram needs access to your location to display the current weather.</string>
     <string name="WeatherLocationPermissionGrant">Grant Permission</string>
     <string name="WeatherLocationServicesEnable">Enable Location</string>
     <string name="WeatherPillTopInfo">Weather widget settings for Pill Stack.</string>
@@ -913,7 +914,7 @@
     <string name="BoostyInfo2">Thank you for your support!</string>
 
     <!-- Plugins -->
-    <string name="PluginsNotSupported">Plugin installation is available only in the **Full** version of the **exteraGram**.</string>
+    <string name="PluginsNotSupported">Plugin installation is available only in the **Full** version of **SamGram**.</string>
     <string name="Plugins">Plugins</string>
     <string name="PluginsEngine">Plugins Engine</string>
     <string name="EnablePluginsEngine">Enable Plugins Engine</string>

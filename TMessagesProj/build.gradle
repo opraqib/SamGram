@@ -107,12 +107,14 @@ android {
         }
 
         // Obtain your own keys at: https://core.telegram.org/api/obtaining_api_id
-        buildConfigField 'int', 'APP_ID', localProperties.getProperty("APP_ID")
-        buildConfigField 'String', 'APP_HASH', localProperties.getProperty("APP_HASH")
+        // SamGram: placeholder fallbacks so CI configures without secrets.
+        // Real builds must supply own APP_ID/APP_HASH via API_KEYS (see README).
+        buildConfigField 'int', 'APP_ID', localProperties.getProperty("APP_ID") ?: '4'
+        buildConfigField 'String', 'APP_HASH', localProperties.getProperty("APP_HASH") ?: '""'
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
 
         // Google Console: https://console.cloud.google.com/google/maps-apis/credentials
-        resValue 'string', 'MAPS_V2_API', localProperties.getProperty("MAPS_V2_API")
+        resValue 'string', 'MAPS_V2_API', localProperties.getProperty("MAPS_V2_API") ?: ''
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
         multiDexEnabled = true
@@ -158,10 +160,22 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("config/exteraGram.jks")
-            storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
-            keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
-            keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
+            // SamGram: use own keystore when present (TMessagesProj/config/samgram.jks
+            // + SIGNING_* in API_KEYS); otherwise fall back to the debug key so
+            // first CI builds succeed without secrets. Debug-signed APKs are for
+            // testing only and cannot update a properly signed install.
+            def samKeystore = file("config/samgram.jks")
+            if (samKeystore.exists() && localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")) {
+                storeFile samKeystore
+                storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
+                keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
+                keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
+            } else {
+                storeFile file("${System.getProperty('user.home')}/.android/debug.keystore")
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
         }
     }
 
@@ -297,7 +311,7 @@ androidComponents {
         def baseVersionCode = android.defaultConfig.versionCode
 
         variant.outputs.each { output ->
-            output.outputFileName.set("exteraGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
+            output.outputFileName.set("SamGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
             output.versionCode.set(baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode)
         }
     }
