@@ -149,7 +149,16 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         LITE_HIDE_ARTICLES_EDITOR,
         // SamGram NoForwardLimit subset
         NO_FORWARD_LIMIT,
-        SELECTION_SCROLL_SPEED;
+        SELECTION_SCROLL_SPEED,
+        // SamGram Download Speed & ETA
+        DOWNLOAD_ETA_ENABLED,
+        DOWNLOAD_ETA_SHOW_SPEED,
+        DOWNLOAD_ETA_SHOW_ETA,
+        // SamGram Own Messages Deleter
+        SHOW_DELETE_OWN_MESSAGES,
+        // SamGram iPhonePeek
+        MEDIA_PEEK_ENABLED,
+        MEDIA_PEEK_CLOSE_ON_RELEASE;
 
         val id: Int = ordinal + 1
     }
@@ -451,6 +460,24 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.NO_FORWARD_LIMIT, "Remove 100-message selection limit", noForwardLimitEnabled, linkAlias = "noForwardLimitEnabled"))
         items.add(uButton(ChatsItem.SELECTION_SCROLL_SPEED, "Selection scroll speed", value = "${selectionScrollSpeed / 10.0}x", linkAlias = "selectionScrollSpeed"))
         items.add(UItem.asShadow("Select, forward and delete more than 100 messages at once, in paced chunks. Restricted (noforwards) content is still respected."))
+
+        // SamGram: Download Speed & ETA (native port, credit @Nedomyzekant)
+        items.add(UItem.asHeader("Download ETA"))
+        items.add(uCheck(ChatsItem.DOWNLOAD_ETA_ENABLED, "Show download speed & ETA", downloadEtaEnabled, linkAlias = "downloadEtaEnabled"))
+        items.add(uCheck(ChatsItem.DOWNLOAD_ETA_SHOW_SPEED, "Show speed", downloadEtaShowSpeed, linkAlias = "downloadEtaShowSpeed"))
+        items.add(uCheck(ChatsItem.DOWNLOAD_ETA_SHOW_ETA, "Show time remaining", downloadEtaShowEta, linkAlias = "downloadEtaShowEta"))
+        items.add(UItem.asShadow("Replaces the progress label under downloading files with percent, speed and time remaining."))
+
+        // SamGram: Own Messages Deleter (native port, credit Raqib)
+        items.add(UItem.asHeader("Own Messages Deleter"))
+        items.add(uCheck(ChatsItem.SHOW_DELETE_OWN_MESSAGES, "Show \"Delete own messages\" in chat menu", showDeleteOwnMessages, linkAlias = "showDeleteOwnMessages"))
+        items.add(UItem.asShadow("Adds a chat menu item that deletes all your own messages in a chat, after a count confirmation."))
+
+        // SamGram: iPhonePeek (native port, credit Raqib / @lunaref)
+        items.add(UItem.asHeader("Media Peek"))
+        items.add(uCheck(ChatsItem.MEDIA_PEEK_ENABLED, "Long-press media to peek", mediaPeekEnabled, linkAlias = "mediaPeekEnabled"))
+        items.add(uCheck(ChatsItem.MEDIA_PEEK_CLOSE_ON_RELEASE, "Close peek on release", mediaPeekCloseOnRelease, linkAlias = "mediaPeekCloseOnRelease"))
+        items.add(UItem.asShadow("In shared media, long-pressing a photo or video peeks at it instead of starting selection."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -557,6 +584,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 val selected = values.indexOf(selectionScrollSpeed).coerceAtLeast(0)
                 showListDialog(item, speeds, "Selection scroll speed", selected) { selectionScrollSpeed = values[it] }
             }
+            ChatsItem.DOWNLOAD_ETA_ENABLED -> toggleBooleanSettingAndRefresh(item) { downloadEtaEnabled = it }
+            ChatsItem.DOWNLOAD_ETA_SHOW_SPEED -> toggleBooleanSettingAndRefresh(item) { downloadEtaShowSpeed = it }
+            ChatsItem.DOWNLOAD_ETA_SHOW_ETA -> toggleBooleanSettingAndRefresh(item) { downloadEtaShowEta = it }
+            ChatsItem.SHOW_DELETE_OWN_MESSAGES -> toggleBooleanSettingAndRefresh(item) { showDeleteOwnMessages = it }
+            ChatsItem.MEDIA_PEEK_ENABLED -> toggleBooleanSettingAndRefresh(item) { mediaPeekEnabled = it }
+            ChatsItem.MEDIA_PEEK_CLOSE_ON_RELEASE -> toggleBooleanSettingAndRefresh(item) { mediaPeekCloseOnRelease = it }
             else -> {}
         }
     }
