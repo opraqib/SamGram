@@ -9437,6 +9437,28 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+        // SamGram: NoForwardLimit (native port, credit @zwylair). The server accepts at most
+        // 100 ids per delete request, so split larger selections into paced chunks of 100.
+        if (taskId == 0 && !cacheOnly && ExteraConfig.getNoForwardLimitEnabled()
+                && messages != null && messages.size() > 100
+                && (randoms == null || randoms.isEmpty() || randoms.size() == messages.size())) {
+            for (int start = 0, chunkIndex = 0; start < messages.size(); start += 100, chunkIndex++) {
+                final int from = start;
+                final int to = Math.min(start + 100, messages.size());
+                final ArrayList<Integer> chunk = new ArrayList<>(messages.subList(from, to));
+                final ArrayList<Long> chunkRandoms = randoms == null || randoms.isEmpty() ? randoms
+                        : new ArrayList<>(randoms.subList(from, to));
+                Runnable deleteChunk = () -> deleteMessages(chunk, chunkRandoms, encryptedChat, dialogId,
+                        forAll, mode, false, 0, null, topicId, movedToScheduled, movedToScheduledMessageId);
+                if (chunkIndex == 0) {
+                    deleteChunk.run();
+                } else {
+                    // Pace chunks to reduce FLOOD_WAIT risk on very large selections.
+                    AndroidUtilities.runOnUIThread(deleteChunk, chunkIndex * 700L);
+                }
+            }
+            return;
+        }
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
         final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;

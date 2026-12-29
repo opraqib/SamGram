@@ -242,6 +242,11 @@ var liteHideStarsRating by BooleanPref(false)
 var liteHideTodoButton by BooleanPref(false)
 var liteHideWalletAttach by BooleanPref(false)
 var liteHideArticlesEditor by BooleanPref(false)
+// SamGram: NoForwardLimit subset (native port, credit @zwylair); selection cap + chunked
+// delete/forward + forward-all. Does NOT bypass noforwards/restricted content.
+// selectionScrollSpeed is stored x10 (10 = 1.0x, 60 = 6.0x).
+var noForwardLimitEnabled by BooleanPref(true)
+var selectionScrollSpeed by IntegerPref(10)
 var hidePhoneNumber by BooleanPref(false)
 var showIdAndDc by IntegerPref(1)
 var defaultProfileTab by EnumPref(DefaultProfileTab.DEFAULT)

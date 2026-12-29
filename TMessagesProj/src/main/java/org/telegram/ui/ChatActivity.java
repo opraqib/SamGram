@@ -135,6 +135,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.samgram.OwnMessagesDeleter;
+import com.exteragram.messenger.samgram.ForwardAllMessages;
 import com.exteragram.messenger.export.ui.ExportActivity;
 import com.exteragram.messenger.player.PlayerLauncher;
 import com.exteragram.messenger.player.mini.MiniPlayerUiHelper;
@@ -1908,6 +1909,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_options = -2;
     private final static int clear_history = 15;
     private final static int delete_own_messages = 99; // SamGram
+    private final static int forward_all_messages = 100; // SamGram
     private final static int delete_chat = 16;
     private final static int share_contact = 17;
     private final static int mute = 18;
@@ -2055,7 +2057,8 @@ public class ChatActivity extends BaseFragment implements
                         return;
                     }
                     if (messageObject.contentType == 0) {
-                        limitReached = selected && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100;
+                        // SamGram: NoForwardLimit (credit @zwylair) lifts the 100-message selection cap
+                        limitReached = selected && !ExteraConfig.getNoForwardLimitEnabled() && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100;
                         RecyclerView.ViewHolder holder = chatListView.findViewHolderForAdapterPosition(position);
                         if (holder != null && holder.itemView instanceof ChatMessageCell) {
                             processRowSelect(holder.itemView, false, x, y);
@@ -2112,6 +2115,10 @@ public class ChatActivity extends BaseFragment implements
 
             @Override
             public void scrollBy(int dy) {
+                // SamGram: NoForwardLimit selection edge-scroll speed (credit @zwylair), stored x10
+                if (ExteraConfig.getNoForwardLimitEnabled()) {
+                    dy = dy * Math.max(10, Math.min(60, ExteraConfig.getSelectionScrollSpeed())) / 10;
+                }
                 chatListView.scrollBy(0, dy);
             }
         });
@@ -4291,6 +4298,11 @@ public class ChatActivity extends BaseFragment implements
                         return;
                     }
                     showDialog(AlertsCreator.createTTLAlert(getParentActivity(), currentEncryptedChat, themeDelegate).create());
+                } else if (id == forward_all_messages) {
+                    // SamGram: count/confirm/picker/paging inside the helper; respects noforwards
+                    if (!isPeerNoForwards()) {
+                        ForwardAllMessages.start(ChatActivity.this, currentAccount, dialog_id, (int) getTopicId());
+                    }
                 } else if (id == delete_own_messages) {
                     // SamGram: count-then-confirm happens inside the helper
                     OwnMessagesDeleter.start(ChatActivity.this, currentAccount, dialog_id, (int) getTopicId());
@@ -4885,6 +4897,11 @@ public class ChatActivity extends BaseFragment implements
             }
             if (currentUser != null && currentUser.self && chatMode == MODE_DEFAULT) {
                 headerItem.lazilyAddSubItem(export_history, R.drawable.msg_download, LocaleController.getString(R.string.ExportChatHistory));
+            }
+            // SamGram: Forward all messages (NoForwardLimit port, credit @zwylair).
+            // Hidden when the peer restricts forwarding; noforwards is respected, not bypassed.
+            if (ExteraConfig.getNoForwardLimitEnabled() && currentEncryptedChat == null && !isPeerNoForwards()) {
+                headerItem.lazilyAddSubItem(forward_all_messages, R.drawable.msg_forward, "Forward all messages");
             }
             // SamGram: Own Messages Deleter (native port, credit Raqib)
             if (ExteraConfig.getShowDeleteOwnMessages() && currentEncryptedChat == null
@@ -20807,7 +20824,8 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
             } else {
-                if (selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100) {
+                // SamGram: NoForwardLimit (credit @zwylair) lifts the 100-message selection cap
+                if (!ExteraConfig.getNoForwardLimitEnabled() && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100) {
                     if (selectedMessagesCountTextView != null) {
                         selectedMessagesCountTextView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                         AndroidUtilities.shakeView(selectedMessagesCountTextView);

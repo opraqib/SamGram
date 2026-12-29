@@ -51,6 +51,7 @@ import androidx.annotation.UiThread;
 import androidx.collection.LongSparseArray;
 import androidx.core.view.inputmethod.InputContentInfoCompat;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.plugins.hooks.PluginsHooks;
 import com.exteragram.messenger.utils.text.LocaleUtils;
@@ -2327,6 +2328,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             LongSparseArray<TLRPC.Message> messagesByRandomIds = new LongSparseArray<>();
             TLRPC.InputPeer inputPeer = getMessagesController().getInputPeer(peer);
             long lastDialogId = 0;
+            int samGramForwardChunkIndex = 0; // SamGram: NoForwardLimit pacing (credit @zwylair)
             final boolean toMyself = peer == myId;
             long lastGroupedId;
             for (int a = 0; a < messages.size(); a++) {
@@ -2717,7 +2719,15 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     }
                 }
 
-                if (arr.size() == 100 || a == messages.size() - 1 || a != messages.size() - 1 && messages.get(a + 1).getDialogId() != msgObj.getDialogId()) {
+                // SamGram: NoForwardLimit (credit @zwylair). Stock code already flushes forward
+                // requests at 100 ids; also flush early at >=90 when the next message starts a
+                // new album/dialog, so an album (max 10) is never split across requests.
+                boolean samGramNextStartsNewGroup = a != messages.size() - 1
+                        && (messages.get(a + 1).messageOwner.grouped_id == 0
+                            || messages.get(a + 1).messageOwner.grouped_id != msgObj.messageOwner.grouped_id);
+                if (arr.size() == 100
+                        || ExteraConfig.getNoForwardLimitEnabled() && arr.size() >= 90 && samGramNextStartsNewGroup
+                        || a == messages.size() - 1 || a != messages.size() - 1 && messages.get(a + 1).getDialogId() != msgObj.getDialogId()) {
                     getMessagesStorage().putMessages(new ArrayList<>(arr), false, true, false, 0, scheduleDate != 0 ? 1 : 0, 0);
                     getMessagesController().updateInterfaceWithMessages(peer, objArr, scheduleDate != 0 ? 1 : 0);
                     getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
@@ -2959,8 +2969,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     };
 
                     if (StarsController.getInstance(currentAccount).beforeSendingFinalRequest(req, newMsgArr, send2)) {
-                        send2.run();
+                        // SamGram: pace large forwards (chunk 0 immediate, then 1s apart)
+                        if (ExteraConfig.getNoForwardLimitEnabled() && samGramForwardChunkIndex > 0) {
+                            AndroidUtilities.runOnUIThread(send2, samGramForwardChunkIndex * 1000L);
+                        } else {
+                            send2.run();
+                        }
                     }
+                    samGramForwardChunkIndex++;
 
                     if (a != messages.size() - 1) {
                         objArr = new ArrayList<>();

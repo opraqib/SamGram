@@ -146,7 +146,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         LITE_HIDE_STARS_RATING,
         LITE_HIDE_TODO,
         LITE_HIDE_WALLET,
-        LITE_HIDE_ARTICLES_EDITOR;
+        LITE_HIDE_ARTICLES_EDITOR,
+        // SamGram NoForwardLimit subset
+        NO_FORWARD_LIMIT,
+        SELECTION_SCROLL_SPEED;
 
         val id: Int = ordinal + 1
     }
@@ -442,6 +445,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.LITE_HIDE_WALLET, "Hide wallet in attach menu", liteHideWalletAttach, linkAlias = "liteHideWalletAttach"))
         items.add(uCheck(ChatsItem.LITE_HIDE_ARTICLES_EDITOR, "Hide article editor in attach menu", liteHideArticlesEditor, linkAlias = "liteHideArticlesEditor"))
         items.add(UItem.asShadow("Remove paid and bloated UI elements. More LiteGram toggles are being ported."))
+
+        // SamGram: NoForwardLimit subset (native port, credit @zwylair)
+        items.add(UItem.asHeader("NoForwardLimit"))
+        items.add(uCheck(ChatsItem.NO_FORWARD_LIMIT, "Remove 100-message selection limit", noForwardLimitEnabled, linkAlias = "noForwardLimitEnabled"))
+        items.add(uButton(ChatsItem.SELECTION_SCROLL_SPEED, "Selection scroll speed", value = "${selectionScrollSpeed / 10.0}x", linkAlias = "selectionScrollSpeed"))
+        items.add(UItem.asShadow("Select, forward and delete more than 100 messages at once, in paced chunks. Restricted (noforwards) content is still respected."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -541,6 +550,13 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.LITE_HIDE_TODO -> toggleBooleanSettingAndRefresh(item) { liteHideTodoButton = it }
             ChatsItem.LITE_HIDE_WALLET -> toggleBooleanSettingAndRefresh(item) { liteHideWalletAttach = it }
             ChatsItem.LITE_HIDE_ARTICLES_EDITOR -> toggleBooleanSettingAndRefresh(item) { liteHideArticlesEditor = it }
+            ChatsItem.NO_FORWARD_LIMIT -> toggleBooleanSettingAndRefresh(item) { noForwardLimitEnabled = it }
+            ChatsItem.SELECTION_SCROLL_SPEED -> {
+                val speeds: Array<CharSequence> = arrayOf("1.0x", "1.5x", "2.0x", "2.5x", "3.0x", "4.0x", "5.0x", "6.0x")
+                val values = intArrayOf(10, 15, 20, 25, 30, 40, 50, 60)
+                val selected = values.indexOf(selectionScrollSpeed).coerceAtLeast(0)
+                showListDialog(item, speeds, "Selection scroll speed", selected) { selectionScrollSpeed = values[it] }
+            }
             else -> {}
         }
     }
