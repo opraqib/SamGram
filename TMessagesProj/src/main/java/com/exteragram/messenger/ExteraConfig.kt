@@ -370,6 +370,8 @@ val springSwipeback get() = transitionAnimation != TransitionAnimation.DEFAULT
 var glassOutlineStyle by EnumPref(GlassOutlineStyle.GLARE)
 var glassMessageMenu by BooleanPref(true)
 var headerBlurStyle by EnumPref(HeaderBlurStyle.PROGRESSIVE)
+// SamGram: iOS Experience header glass capsule preset (native port, credit @itsRin / @rPlugin); off = stock header
+var iosHeaderGlass by BooleanPref(false)
 
 // Event icon style
 var eventType by IntegerPref(0)

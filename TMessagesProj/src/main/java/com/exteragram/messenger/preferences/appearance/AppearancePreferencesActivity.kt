@@ -94,7 +94,9 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_NAVIGATION_BAR_STYLE,
         NEW_FAB_STYLE,
         NEW_PROFILE_ACTIONS_STYLE,
-        NEW_PLAYER_STYLE;
+        NEW_PLAYER_STYLE,
+        // SamGram: iOS Experience header glass (native port, credit @itsRin / @rPlugin)
+        IOS_HEADER_GLASS;
 
         val id: Int = ordinal + 1
     }
@@ -235,6 +237,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(AppearanceItem.GLASS_OUTLINE_STYLE, getString(R.string.GlassOutlineStyle), value = glassOutlineStyles[glassOutlineStyle.ordinal], linkAlias = "glassOutlineStyle"))
         items.add(uCheck(AppearanceItem.GLASS_MESSAGE_MENU, getString(R.string.GlassMessageMenu), glassMessageMenu, getString(R.string.GlassMessageMenuInfo), linkAlias = "glassMessageMenu"))
         items.addIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, uButton(AppearanceItem.HEADER_BLUR_STYLE, getString(R.string.HeaderBlurStyle), value = getHeaderBlurStyleName(currentHeaderBlurStyle()), linkAlias = "headerBlurStyle"))
+        // SamGram: iOS Experience header glass capsule preset (native port, credit @itsRin / @rPlugin)
+        items.add(uCheck(AppearanceItem.IOS_HEADER_GLASS, "Liquid glass chat header", iosHeaderGlass, "Stronger liquid-glass capsule preset for the chat header. Off is the stock header.", linkAlias = "iosHeaderGlass"))
         items.add(UItem.asShadow())
     }
 
@@ -333,6 +337,10 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.GLASS_MESSAGE_MENU -> {
                 toggleBooleanSettingAndRefresh(item) { glassMessageMenu = it }
                 handleGlassMessageMenuChange()
+            }
+            AppearanceItem.IOS_HEADER_GLASS -> {
+                toggleBooleanSettingAndRefresh(item) { iosHeaderGlass = it }
+                parentLayout.rebuildFragments(0)
             }
             else -> {}
         }

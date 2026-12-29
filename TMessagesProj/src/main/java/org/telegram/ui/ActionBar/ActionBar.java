@@ -325,6 +325,32 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         invalidate();
     }
 
+    /**
+     * SamGram: iOS Experience chat-header glass capsule preset (native port of the
+     * plugin concept/settings by @itsRin / @rPlugin; no plugin code or dex used).
+     * Fixed preset, no tuning yet: deeper liquid lens, stronger refraction, a more
+     * inset capsule and a soft shadow over the stock header glass. Background
+     * drawables only — layout and touch handling are untouched. Where refraction
+     * is unavailable (older Android / glass settings), BlurredBackgroundDrawable
+     * already falls back to its frosted/static source, so this degrades to a
+     * translucent capsule finish. Call after setupGlass(); not calling it is stock.
+     */
+    public void applySamGramHeaderGlassPreset() {
+        if (!glassMode) {
+            return;
+        }
+        setGlassPadding(dp(10));
+        final BlurredBackgroundDrawable[] drawables = {glassDrawable, glassDrawableBack, glassDrawableMenu};
+        for (BlurredBackgroundDrawable drawable : drawables) {
+            if (drawable != null) {
+                drawable.setThickness(dp(18));
+                drawable.setIntensity(1.0f);
+            }
+        }
+        setGlassShadowAlpha(0.5f);
+        invalidate();
+    }
+
     public void setupGlass(BlurredBackgroundDrawableViewFactory factory, BlurredBackgroundColorProvider colorProvider) {
         setupGlass(factory, colorProvider, false, false);
     }

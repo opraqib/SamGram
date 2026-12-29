@@ -5086,6 +5086,10 @@ public class ChatActivity extends BaseFragment implements
             BlurredBackgroundProviderImpl.topPanelChatActivity(themeDelegate),
             ChatObject.isForum(currentChat));
         ChatHeaderUiHelper.applyChatHeaderGlassStyle(actionBar);
+        // SamGram: iOS Experience header glass capsule preset (credit @itsRin / @rPlugin); off = stock
+        if (ExteraConfig.getIosHeaderGlass()) {
+            actionBar.applySamGramHeaderGlassPreset();
+        }
         //actionBar.setChatAvatarContainer(avatarContainer);
         //avatarContainer.setActionBar(actionBar);
         setupHeaderMenuOverlay(parentView);
