@@ -1409,6 +1409,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private boolean emojiIsCollectible;
 
         public void setBackgroundEmojiId(long emojiId, boolean isCollectible, boolean animated) {
+            // SamGram: LiteGram batch 3 hide profile background emoji
+            if (ExteraConfig.getLiteHideProfileBackgroundEmoji()) {
+                emojiId = 0;
+            }
             emoji.set(emojiId, animated);
             emoji.setColor(emojiColor);
             emojiIsCollectible = isCollectible;
@@ -11453,7 +11457,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         channelBalanceRow = -1;
         balanceDividerRow = -1;
         hasMusic = false;
-        hasBalance = userId != 0 && userInfo != null && userInfo.wallet_card != null
+        // SamGram: LiteGram batch 3 profile music/balance (credit @nonPlugins / @wepinek)
+        hasBalance = !ExteraConfig.getLiteHideProfileBalance() && userId != 0 && userInfo != null && userInfo.wallet_card != null
                 && (imageUpdater == null || myProfile);
 
         unblockRow = -1;
@@ -11502,7 +11507,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         if (userId != 0) {
             TLRPC.User user = getMessagesController().getUser(userId);
-            if (userInfo != null && userInfo.saved_music != null && (imageUpdater == null || myProfile) && NowPlayingController.isSeparateStylesSupported()) {
+            if (!ExteraConfig.getLiteHideProfileMusic() && userInfo != null && userInfo.saved_music != null && (imageUpdater == null || myProfile) && NowPlayingController.isSeparateStylesSupported()) {
                 hasMusic = true;
             }
 
@@ -11622,10 +11627,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
                     }
-                    if (userInfo.business_work_hours != null) {
+                    // SamGram: LiteGram batch 3 hide profile business info
+                    if (!ExteraConfig.getLiteHideProfileBusiness() && userInfo.business_work_hours != null) {
                         bizHoursRow = rowCount++;
                     }
-                    if (userInfo.business_location != null) {
+                    if (!ExteraConfig.getLiteHideProfileBusiness() && userInfo.business_location != null) {
                         bizLocationRow = rowCount++;
                     }
                     if (userInfo.note != null) {
@@ -12030,6 +12036,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private Drawable getBotVerificationDrawable(long icon, boolean animated) {
+        // SamGram: LiteGram batch 3 hide bot verification badge
+        if (ExteraConfig.getLiteHideBotVerification()) {
+            icon = 0;
+        }
         if (botVerificationDrawable == null) {
             botVerificationDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(nameTextView, AndroidUtilities.dp(17), AnimatedEmojiDrawable.CACHE_TYPE_KEYBOARD);
             botVerificationDrawable.offset(0, dp(1));
@@ -13118,7 +13128,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGift));
                         giftAction = true;
                     }
-                    if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
+                    if (!ExteraConfig.getLiteHideProfileSendMoney() && getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
                         otherItem.addSubItem(send_money, R.drawable.ic_gram, LocaleController.getString(R.string.WalletSendMoney));
                     }
                     otherItem.addSubItem(start_secret_chat, R.drawable.msg_secret, LocaleController.getString(R.string.StartEncryptedChat));

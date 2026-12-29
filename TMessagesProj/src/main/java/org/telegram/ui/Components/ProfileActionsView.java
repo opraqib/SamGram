@@ -876,6 +876,12 @@ public class ProfileActionsView extends View {
     }
 
     public void set(int key, boolean enabled) {
+        // SamGram: LiteGram batch 3 profile action buttons (credit @nonPlugins / @wepinek)
+        if (enabled && ((key == KEY_GIFT && ExteraConfig.getLiteHideProfileGiftButton())
+                || (key == KEY_STORY && ExteraConfig.getLiteHideProfileStoriesButton())
+                || (key == KEY_STREAM && ExteraConfig.getLiteHideProfileStreamButton()))) {
+            enabled = false;
+        }
         boolean changed;
         if (enabled) {
             changed = allAvailableActions.add(key);

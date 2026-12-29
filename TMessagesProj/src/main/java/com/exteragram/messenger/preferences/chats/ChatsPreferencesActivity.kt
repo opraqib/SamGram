@@ -157,6 +157,17 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         LITE_HIDE_ACTION_BAR_REPORT,
         LITE_HIDE_ACTION_BAR_SHORTCUT,
         LITE_HIDE_ACTION_BAR_CLEAR_HISTORY,
+        LITE_HIDE_PROFILE_GIFT_BUTTON,
+        LITE_HIDE_PROFILE_STORIES_BUTTON,
+        LITE_HIDE_PROFILE_STREAM_BUTTON,
+        LITE_HIDE_STORIES_TAB,
+        LITE_HIDE_GIFTS_TAB,
+        LITE_HIDE_PROFILE_MUSIC,
+        LITE_HIDE_PROFILE_BALANCE,
+        LITE_HIDE_PROFILE_SEND_MONEY,
+        LITE_HIDE_PROFILE_BUSINESS,
+        LITE_HIDE_PROFILE_BG_EMOJI,
+        LITE_HIDE_BOT_VERIFICATION,
         // SamGram NoForwardLimit subset
         NO_FORWARD_LIMIT,
         SELECTION_SCROLL_SPEED,
@@ -473,6 +484,17 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.LITE_HIDE_ACTION_BAR_REPORT, "Hide Report in chat menu", liteHideActionBarReport, linkAlias = "liteHideActionBarReport"))
         items.add(uCheck(ChatsItem.LITE_HIDE_ACTION_BAR_SHORTCUT, "Hide Add to Home Screen in chat menu", liteHideActionBarShortcut, linkAlias = "liteHideActionBarShortcut"))
         items.add(uCheck(ChatsItem.LITE_HIDE_ACTION_BAR_CLEAR_HISTORY, "Hide Clear History in chat menu", liteHideActionBarClearHistory, linkAlias = "liteHideActionBarClearHistory"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_GIFT_BUTTON, "Hide gift button in profile", liteHideProfileGiftButton, linkAlias = "liteHideProfileGiftButton"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_STORIES_BUTTON, "Hide stories button in profile", liteHideProfileStoriesButton, linkAlias = "liteHideProfileStoriesButton"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_STREAM_BUTTON, "Hide live stream button in profile", liteHideProfileStreamButton, linkAlias = "liteHideProfileStreamButton"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_STORIES_TAB, "Hide stories tab in profile", liteHideStoriesTab, linkAlias = "liteHideStoriesTab"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_GIFTS_TAB, "Hide gifts tab in profile", liteHideGiftsTab, linkAlias = "liteHideGiftsTab"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_MUSIC, "Hide music in profile", liteHideProfileMusic, linkAlias = "liteHideProfileMusic"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_BALANCE, "Hide balance in profile", liteHideProfileBalance, linkAlias = "liteHideProfileBalance"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_SEND_MONEY, "Hide send money in profile menu", liteHideProfileSendMoney, linkAlias = "liteHideProfileSendMoney"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_BUSINESS, "Hide business info in profile", liteHideProfileBusiness, linkAlias = "liteHideProfileBusiness"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_PROFILE_BG_EMOJI, "Hide profile background emoji", liteHideProfileBackgroundEmoji, linkAlias = "liteHideProfileBackgroundEmoji"))
+        items.add(uCheck(ChatsItem.LITE_HIDE_BOT_VERIFICATION, "Hide bot verification badge", liteHideBotVerification, linkAlias = "liteHideBotVerification"))
         items.add(UItem.asShadow("Remove paid and bloated UI elements. More LiteGram toggles are being ported."))
 
         // SamGram: NoForwardLimit subset (native port, credit @zwylair)
@@ -607,6 +629,17 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.LITE_HIDE_ACTION_BAR_REPORT -> toggleBooleanSettingAndRefresh(item) { liteHideActionBarReport = it }
             ChatsItem.LITE_HIDE_ACTION_BAR_SHORTCUT -> toggleBooleanSettingAndRefresh(item) { liteHideActionBarShortcut = it }
             ChatsItem.LITE_HIDE_ACTION_BAR_CLEAR_HISTORY -> toggleBooleanSettingAndRefresh(item) { liteHideActionBarClearHistory = it }
+            ChatsItem.LITE_HIDE_PROFILE_GIFT_BUTTON -> toggleBooleanSettingAndRefresh(item) { liteHideProfileGiftButton = it }
+            ChatsItem.LITE_HIDE_PROFILE_STORIES_BUTTON -> toggleBooleanSettingAndRefresh(item) { liteHideProfileStoriesButton = it }
+            ChatsItem.LITE_HIDE_PROFILE_STREAM_BUTTON -> toggleBooleanSettingAndRefresh(item) { liteHideProfileStreamButton = it }
+            ChatsItem.LITE_HIDE_STORIES_TAB -> toggleBooleanSettingAndRefresh(item) { liteHideStoriesTab = it }
+            ChatsItem.LITE_HIDE_GIFTS_TAB -> toggleBooleanSettingAndRefresh(item) { liteHideGiftsTab = it }
+            ChatsItem.LITE_HIDE_PROFILE_MUSIC -> toggleBooleanSettingAndRefresh(item) { liteHideProfileMusic = it }
+            ChatsItem.LITE_HIDE_PROFILE_BALANCE -> toggleBooleanSettingAndRefresh(item) { liteHideProfileBalance = it }
+            ChatsItem.LITE_HIDE_PROFILE_SEND_MONEY -> toggleBooleanSettingAndRefresh(item) { liteHideProfileSendMoney = it }
+            ChatsItem.LITE_HIDE_PROFILE_BUSINESS -> toggleBooleanSettingAndRefresh(item) { liteHideProfileBusiness = it }
+            ChatsItem.LITE_HIDE_PROFILE_BG_EMOJI -> toggleBooleanSettingAndRefresh(item) { liteHideProfileBackgroundEmoji = it }
+            ChatsItem.LITE_HIDE_BOT_VERIFICATION -> toggleBooleanSettingAndRefresh(item) { liteHideBotVerification = it }
             ChatsItem.NO_FORWARD_LIMIT -> toggleBooleanSettingAndRefresh(item) { noForwardLimitEnabled = it }
             ChatsItem.SELECTION_SCROLL_SPEED -> {
                 val speeds: Array<CharSequence> = arrayOf("1.0x", "1.5x", "2.0x", "2.5x", "3.0x", "4.0x", "5.0x", "6.0x")
