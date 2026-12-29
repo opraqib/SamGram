@@ -373,6 +373,19 @@ var headerBlurStyle by EnumPref(HeaderBlurStyle.PROGRESSIVE)
 // SamGram: iOS Experience header glass capsule preset (native port, credit @itsRin / @rPlugin); off = stock header
 var iosHeaderGlass by BooleanPref(false)
 
+// SamGram: Ghost Mode (AyuGram-inspired); master + per-signal toggles, all off by default.
+// A signal is hidden only when the master switch and its own toggle are both on.
+var ghostMode by BooleanPref(false)
+var ghostHideOnline by BooleanPref(false)
+var ghostHideTyping by BooleanPref(false)
+var ghostHideReadReceipts by BooleanPref(false)
+var ghostHideStoryViews by BooleanPref(false)
+
+fun isGhostOnlineHidden(): Boolean = ghostMode && ghostHideOnline
+fun isGhostTypingHidden(): Boolean = ghostMode && ghostHideTyping
+fun isGhostReadHidden(): Boolean = ghostMode && ghostHideReadReceipts
+fun isGhostStoryViewsHidden(): Boolean = ghostMode && ghostHideStoryViews
+
 // Event icon style
 var eventType by IntegerPref(0)
 var navigationDrawer by BooleanPref(false)

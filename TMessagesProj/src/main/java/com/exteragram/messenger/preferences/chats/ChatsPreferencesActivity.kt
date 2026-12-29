@@ -192,7 +192,13 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         SHOW_DELETE_OWN_MESSAGES,
         // SamGram iPhonePeek
         MEDIA_PEEK_ENABLED,
-        MEDIA_PEEK_CLOSE_ON_RELEASE;
+        MEDIA_PEEK_CLOSE_ON_RELEASE,
+        // SamGram Ghost Mode
+        GHOST_MODE,
+        GHOST_HIDE_ONLINE,
+        GHOST_HIDE_TYPING,
+        GHOST_HIDE_READ_RECEIPTS,
+        GHOST_HIDE_STORY_VIEWS;
 
         val id: Int = ordinal + 1
     }
@@ -546,6 +552,15 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.MEDIA_PEEK_ENABLED, "Long-press media to peek", mediaPeekEnabled, linkAlias = "mediaPeekEnabled"))
         items.add(uCheck(ChatsItem.MEDIA_PEEK_CLOSE_ON_RELEASE, "Close peek on release", mediaPeekCloseOnRelease, linkAlias = "mediaPeekCloseOnRelease"))
         items.add(UItem.asShadow("In shared media, long-pressing a photo or video peeks at it instead of starting selection."))
+
+        // SamGram: Ghost Mode (AyuGram-inspired)
+        items.add(UItem.asHeader("Ghost Mode"))
+        items.add(uCheck(ChatsItem.GHOST_MODE, "Ghost Mode", ghostMode, linkAlias = "ghostMode"))
+        items.add(uCheck(ChatsItem.GHOST_HIDE_ONLINE, "Hide online status", ghostHideOnline, linkAlias = "ghostHideOnline"))
+        items.add(uCheck(ChatsItem.GHOST_HIDE_TYPING, "Hide typing and recording", ghostHideTyping, linkAlias = "ghostHideTyping"))
+        items.add(uCheck(ChatsItem.GHOST_HIDE_READ_RECEIPTS, "Hide read receipts", ghostHideReadReceipts, linkAlias = "ghostHideReadReceipts"))
+        items.add(uCheck(ChatsItem.GHOST_HIDE_STORY_VIEWS, "Hide story views", ghostHideStoryViews, linkAlias = "ghostHideStoryViews"))
+        items.add(UItem.asShadow("Turning Ghost Mode on enables all four signals; turn any back off to show that signal again. Chats still look read on this device, and unread counts on your other devices will not clear until you open them there. Sending a message still shows you were active."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -692,6 +707,22 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.SHOW_DELETE_OWN_MESSAGES -> toggleBooleanSettingAndRefresh(item) { showDeleteOwnMessages = it }
             ChatsItem.MEDIA_PEEK_ENABLED -> toggleBooleanSettingAndRefresh(item) { mediaPeekEnabled = it }
             ChatsItem.MEDIA_PEEK_CLOSE_ON_RELEASE -> toggleBooleanSettingAndRefresh(item) { mediaPeekCloseOnRelease = it }
+            ChatsItem.GHOST_MODE -> {
+                toggleBooleanSettingAndRefresh(item) {
+                    ghostMode = it
+                    if (it) {
+                        ghostHideOnline = true
+                        ghostHideTyping = true
+                        ghostHideReadReceipts = true
+                        ghostHideStoryViews = true
+                    }
+                }
+                listView.adapter.update(true)
+            }
+            ChatsItem.GHOST_HIDE_ONLINE -> toggleBooleanSettingAndRefresh(item) { ghostHideOnline = it }
+            ChatsItem.GHOST_HIDE_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostHideTyping = it }
+            ChatsItem.GHOST_HIDE_READ_RECEIPTS -> toggleBooleanSettingAndRefresh(item) { ghostHideReadReceipts = it }
+            ChatsItem.GHOST_HIDE_STORY_VIEWS -> toggleBooleanSettingAndRefresh(item) { ghostHideStoryViews = it }
             else -> {}
         }
     }
