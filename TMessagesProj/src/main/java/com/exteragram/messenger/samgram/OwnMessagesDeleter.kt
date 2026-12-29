@@ -1,10 +1,10 @@
 package com.exteragram.messenger.samgram
 
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.ConnectionsManager
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment

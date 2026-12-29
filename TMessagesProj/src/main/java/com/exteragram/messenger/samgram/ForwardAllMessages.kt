@@ -2,12 +2,12 @@ package com.exteragram.messenger.samgram
 
 import android.os.Bundle
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.ConnectionsManager
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment

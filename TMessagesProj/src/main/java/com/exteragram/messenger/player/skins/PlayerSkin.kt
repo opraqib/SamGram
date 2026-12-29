@@ -8,6 +8,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.graphics.ColorUtils
 import com.exteragram.messenger.player.PlayerColors
+import kotlin.math.min
 
 /**
  * SamGram: native Player Skins framework, first slice.
