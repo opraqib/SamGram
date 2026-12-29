@@ -29,6 +29,11 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Default package list includes the obsolete 'tools' package,
+          # which sdkmanager can no longer find (first build run failed here).
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
 
       - name: Install SDK packages
         run: |
