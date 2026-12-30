@@ -68,6 +68,7 @@ import com.exteragram.messenger.GlassOutlineStyle;
 import com.exteragram.messenger.config.BottomNavigationBar;
 import com.exteragram.messenger.debug.DebugActivity;
 import com.exteragram.messenger.preferences.MainPreferencesActivity;
+import com.exteragram.messenger.preferences.SamGramPreferencesActivity;
 import com.exteragram.messenger.utils.AppUtils;
 import com.exteragram.messenger.utils.ui.tabs.HideOnScrollTracker;
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
@@ -853,6 +854,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
+        // SamGram: dedicated section with all SamGram-added features
+        items.add(SettingCell.Factory.of(-2, 0xFF0D95EE, 0xFF0D95EE, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, "SamGram", "Ghost mode, history, skins & more"));
 
         items.add(UItem.asShadow(null));
 
@@ -995,6 +998,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case -1:
                 presentSettingFragment(new MainPreferencesActivity());
+                break;
+            case -2:
+                presentSettingFragment(new SamGramPreferencesActivity());
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
